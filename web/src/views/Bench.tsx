@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import {
   api,
   type BenchAggregate, type BenchEpisode, type BenchJob, type BenchRunningEp,
-  type BenchListItem, type Discriminability, type MetricStat,
+  type BenchListItem, type Discriminability, type MetricStat, type ModelsResponse,
 } from '../api'
+import { modelOptGroups, okProviders } from '../components/models'
 import { VERDICTS, cssVar, useThemeVersion } from '../components/theme'
 
 // 聚合表展示的指标（顺序即重要性）
@@ -105,6 +106,9 @@ function StartForm({ onStarted }: { onStarted: (id: string) => void }) {
   const [concurrency, setConcurrency] = useState(5)
   const [maxEp, setMaxEp] = useState(25)
   const [benchId, setBenchId] = useState('')
+  const [models, setModels] = useState<ModelsResponse | null>(null)
+  const [assistantModels, setAssistantModels] = useState<Set<string>>(new Set())  // 空 = 仅配置默认一组
+  const [userModel, setUserModel] = useState('')  // '' = 配置默认
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -115,15 +119,22 @@ function StartForm({ onStarted }: { onStarted: (id: string) => void }) {
       const wanted = DEFAULT_GROUPS.filter((w) => names.includes(w))
       setGroups(new Set(wanted.length ? wanted : [r.default]))
     }).catch(() => setErr('无法获取 harness 清单'))
+    api.models().then(setModels).catch(() => {})  // 拉取失败静默降级为只有"配置默认"
   }, [])
 
   const nSeeds = countSeeds(seeds)
-  const nEp = nSeeds === null ? null : nSeeds * groups.size
+  const nModels = Math.max(1, assistantModels.size)
+  const nEp = nSeeds === null ? null : nSeeds * groups.size * nModels
 
   const toggle = (g: string) => {
     const next = new Set(groups)
     if (next.has(g)) next.delete(g); else next.add(g)
     setGroups(next)
+  }
+  const toggleModel = (m: string) => {
+    const next = new Set(assistantModels)
+    if (next.has(m)) next.delete(m); else next.add(m)
+    setAssistantModels(next)
   }
 
   const submit = () => {
@@ -135,6 +146,8 @@ function StartForm({ onStarted }: { onStarted: (id: string) => void }) {
     api.startBench({
       seeds, days, groups: [...groups], max_episodes: maxEp, concurrency,
       bench_id: benchId.trim() || undefined,
+      assistant_models: [...assistantModels],
+      user_model: userModel,
     }).then((r) => {
       setBusy(false)
       if (r.started && r.bench_id) onStarted(r.bench_id)
@@ -163,7 +176,38 @@ function StartForm({ onStarted }: { onStarted: (id: string) => void }) {
           ))}
         </div>
       </div>
+      <div>
+        <div className="text-[11px] text-t2 mb-1.5">助手模型（{assistantModels.size === 0 ? '仅配置默认' : `${assistantModels.size} 个`}）</div>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" onClick={() => toggleModel('')}
+            className={`rounded-lg border px-2.5 py-1 text-[11px] font-num transition-colors ${
+              assistantModels.has('')
+                ? 'border-[color-mix(in_srgb,var(--accent)_50%,transparent)] bg-[color-mix(in_srgb,var(--accent)_15%,transparent)] text-[var(--accent)]'
+                : 'border-edge text-t2 hover:text-t1'}`}>
+            配置默认
+          </button>
+          {okProviders(models).map(([prov, ms]) => ms.map((m) => {
+            const v = `${prov}/${m}`
+            return (
+              <button key={v} type="button" onClick={() => toggleModel(v)}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-num transition-colors ${
+                  assistantModels.has(v)
+                    ? 'border-[color-mix(in_srgb,var(--accent)_50%,transparent)] bg-[color-mix(in_srgb,var(--accent)_15%,transparent)] text-[var(--accent)]'
+                    : 'border-edge text-t2 hover:text-t1'}`}>
+                {prov} / {m}
+              </button>
+            )
+          }))}
+        </div>
+      </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <label className="block col-span-2">
+          <span className="text-[10.5px] text-t3">用户模型</span>
+          <select className={inputCls} value={userModel} onChange={(e) => setUserModel(e.target.value)}>
+            <option value="">默认（配置）</option>
+            {modelOptGroups(models)}
+          </select>
+        </label>
         <label className="block">
           <span className="text-[10.5px] text-t3">seeds</span>
           <input className={inputCls} value={seeds} onChange={(e) => setSeeds(e.target.value)} />
@@ -196,8 +240,11 @@ function StartForm({ onStarted }: { onStarted: (id: string) => void }) {
           {busy ? '启动中…' : `开始评测${nEp !== null ? `（${nEp} episodes）` : ''}`}
         </button>
         {nEp !== null && (
-          <span className="text-[10.5px] text-t3 font-num">
-            ≈ {(nEp * days * 12000).toLocaleString()} tokens 上限（续跑部分不计）
+          <span className="text-[10.5px] font-num"
+            style={{ color: nEp > 20 ? 'var(--critical)' : 'var(--text-3)' }}>
+            {groups.size} 组 × {nModels} 模型 × {nSeeds} seeds = {nEp} episodes
+            {nEp > 20 && '（组合数较大，请确认成本）'}
+            {'　'}≈ {(nEp * days * 12000).toLocaleString()} tokens 上限（续跑部分不计）
           </span>
         )}
       </div>

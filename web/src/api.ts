@@ -143,6 +143,10 @@ export interface BenchJob { bench_id: string; status: string; done: number; tota
 // 进行中 episode（report.json 未出，进度由 slots.jsonl 推导）
 export interface BenchRunningEp { run_id: string; status: string; progress?: { slot: number; total: number }; days?: number; seed?: number }
 
+// GET /api/models：各 provider 探测到的可用模型；选择值统一为 "provider/model"，空串 = 配置默认
+export interface ProviderModels { ok: boolean; models: string[]; default_model: string; error: string | null }
+export interface ModelsResponse { providers: Record<string, ProviderModels> }
+
 export interface Catalog {
   professions: { archetype: string; income_per_slot: number; note: string }[]
   recovery_actions: { id: string; action: string; category: string; design_intent: string; default_span: number }[]
@@ -241,7 +245,7 @@ export interface BalanceConfig {
 const j = (r: Response) => r.json()
 export const api = {
   listRuns: (): Promise<{ runs: RunItem[]; groups: RunGroup[] }> => fetch('/api/runs').then(j),
-  startRun: (body: { mode: string; seed: number; days: number; quality: string; archetype?: string | null; harness?: string | null }) =>
+  startRun: (body: { mode: string; seed: number; days: number; quality: string; archetype?: string | null; harness?: string | null; assistant_model?: string; user_model?: string }) =>
     fetch('/api/runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(j),
   continueRun: (id: string, extraDays: number) =>
     fetch(`/api/runs/${id}/continue`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ extra_days: extraDays }) }).then(j),
@@ -267,10 +271,11 @@ export const api = {
   catalog: (): Promise<Catalog> => fetch('/api/catalog').then(j),
   harnesses: (): Promise<{ items: { name: string; doc: string }[]; default: string }> =>
     fetch('/api/harnesses').then(j),
+  models: (): Promise<ModelsResponse> => fetch('/api/models').then(j),
   listBench: (): Promise<{ items: BenchListItem[]; jobs: BenchJob[] }> => fetch('/api/bench').then(j),
   benchDetail: (id: string): Promise<{ aggregate?: BenchAggregate; discriminability?: Discriminability; episodes?: BenchEpisode[]; job?: BenchJob; pending?: boolean; running?: BenchRunningEp[] }> =>
     fetch(`/api/bench/${id}`).then(j),
-  startBench: (body: { seeds: string; days: number; groups?: string[]; archetypes?: string[]; max_episodes?: number; concurrency?: number; bench_id?: string }): Promise<{ started: boolean; bench_id?: string; n_episodes?: number; estimated_tokens?: number; error?: string }> =>
+  startBench: (body: { seeds: string; days: number; groups?: string[]; archetypes?: string[]; max_episodes?: number; concurrency?: number; bench_id?: string; assistant_models?: string[]; user_model?: string }): Promise<{ started: boolean; bench_id?: string; n_episodes?: number; estimated_tokens?: number; error?: string }> =>
     fetch('/api/bench', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(j),
 }
 

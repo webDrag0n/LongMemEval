@@ -39,9 +39,10 @@ GUARD_POOR_GROUP = "stub"
 class EpisodeSpec:
     seed: int
     days: int
-    group: str                      # 分组键 = 被测 harness 名（profiles/ 文件名）
+    group: str                      # 分组键 = 被测 harness 名（带模型时形如 openclaw@deepseek-v4-flash）
     harness: str | None = None
     archetype: str | None = None
+    model: str | None = None        # assistant 模型覆盖（"provider/model" 全串；None = 配置默认）
 
     @property
     def label(self) -> str:
@@ -56,19 +57,25 @@ class BenchSpec:
     groups: list[str]                       # harness 名列表
     archetypes: list[str | None] = field(default_factory=lambda: [None])
     concurrency: int | None = None        # episode 并发数；None = 全部组合同时启动
+    models: list[str | None] = field(default_factory=lambda: [None])  # assistant 模型组（None = 配置默认）
+    user_model: str | None = None         # demo 用户模型（"provider/model"，全组共用）
 
     def episodes(self) -> list[EpisodeSpec]:
         out: list[EpisodeSpec] = []
         for g in self.groups:
-            for arch in self.archetypes:
-                for s in self.seeds:
-                    out.append(EpisodeSpec(
-                        seed=s, days=self.days, group=g, harness=g, archetype=arch,
-                    ))
+            for m in self.models:
+                # 组键带模型后缀：断点续跑键 (group, archetype, seed) 天然区分模型组
+                group = g if m is None else f"{g}@{m.split('/')[-1]}"
+                for arch in self.archetypes:
+                    for s in self.seeds:
+                        out.append(EpisodeSpec(
+                            seed=s, days=self.days, group=group, harness=g,
+                            archetype=arch, model=m,
+                        ))
         return out
 
 
-def _run_one(spec: EpisodeSpec, out_root_str: str) -> dict:
+def _run_one(spec: EpisodeSpec, out_root_str: str, user_model: str | None = None) -> dict:
     """跑一个 episode 并返回其指标。
 
     断点续跑：run 目录已有 report.json（世界循环完整跑完）时跳过 live，
@@ -82,7 +89,8 @@ def _run_one(spec: EpisodeSpec, out_root_str: str) -> dict:
     run_dir = out_root / run_id
     if not (run_dir / "report.json").exists():
         run_dir = _run_live_demo(seed=spec.seed, days=spec.days, cfg=cfg, out_root=out_root,
-                                 archetype=spec.archetype, harness=spec.harness, run_id=run_id)
+                                 archetype=spec.archetype, harness=spec.harness, run_id=run_id,
+                                 llm_overrides=_episode_overrides(spec, user_model))
     report = evaluate_run(run_dir, cfg)
     insights_path = run_dir / "insights.json"
     health = None
@@ -97,6 +105,29 @@ def _run_one(spec: EpisodeSpec, out_root_str: str) -> dict:
         "group": spec.group, "seed": spec.seed, "archetype": spec.archetype,
         "label": spec.label, "run_id": run_dir.name, "metrics": metrics,
     }
+
+
+def _episode_overrides(spec: EpisodeSpec, user_model: str | None) -> dict | None:
+    """由 episode 的模型选择构造 llm_overrides（无覆盖返回 None）。
+
+    assistant：cli harness 的 {model} 占位符用全串（如 deepseek/deepseek-v4-flash）；
+    package harness（LLMClient 通道）拆成 provider + model 两键。
+    user（必为 package）：统一拆 provider/model。
+    """
+    out: dict = {}
+    if spec.model:
+        from usersim.agents.config import load_impl
+
+        if load_impl("assistant", spec.harness).get("type") == "cli":
+            out["assistant"] = {"model": spec.model}
+        else:
+            p, _, m = spec.model.partition("/")
+            out["assistant"] = {"provider": p, "model": m} if m else {"model": spec.model}
+    if user_model:
+        p, _, m = user_model.partition("/")
+        if m:
+            out["user"] = {"provider": p, "model": m}
+    return out or None
 
 
 def estimate_tokens(spec: BenchSpec) -> int:
@@ -195,7 +226,7 @@ def run_suite(spec: BenchSpec, out_root: Path | None = None,
     def _guarded(ep: EpisodeSpec) -> dict:
         nonlocal done
         try:
-            rec = _run_one(ep, ep_root)
+            rec = _run_one(ep, ep_root, user_model=spec.user_model)
         except Exception as e:  # noqa: BLE001 — 单点失败不中断批量
             rec = {"group": ep.group, "seed": ep.seed, "archetype": ep.archetype,
                    "label": ep.label, "run_id": None, "metrics": {},

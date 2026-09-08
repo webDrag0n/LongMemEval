@@ -30,14 +30,22 @@
 ## 4. 后端 API 草案
 
 ```
-POST   /api/runs                 启动 run {days, episodes, assistant_quality?}
+POST   /api/runs                 启动 run {seed?, days?, archetype?, harness?, user_impl?,
+                                 assistant_model?, user_model?}（模型为 "provider/model"，空 = 配置默认）
 GET    /api/runs                 run 列表（含 verdict 摘要）
 GET    /api/runs/{id}            run 元信息 + 进度
 POST   /api/runs/{id}/pause      暂停 / resume / stop
 WS     /ws/runs/{id}             实时事件流：turn / slot / settlement
 GET    /api/runs/{id}/report     report.json（HTML 报告内嵌数据）
+POST   /api/bench                批量评测 {seeds, days, groups?, assistant_models?（多选，
+                                 与 groups 笛卡尔积）, user_model?（单选，全组共用）, ...}
+GET    /api/models               各 provider 可用模型列表（?refresh=1 强制重探；
+                                 返回 {providers: {name: {ok, models, default_model, error}}}）
 GET    /api/config/validation    两个配置文件的加载与校验状态（脱敏）
 ```
+
+模型选择值统一为 `"provider/model"` 字符串（空串/缺省 = 配置默认）；run 的覆盖记入
+`meta.json` 的 `llm_overrides`（续跑自动沿用），bench 的模型组以 `harness@模型名` 作为组键。
 
 ## 5. 前端数据流
 

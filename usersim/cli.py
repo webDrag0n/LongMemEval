@@ -15,11 +15,12 @@ from usersim.runner import run_live
 
 def _run_live_demo(seed: int, days: int, cfg, out_root: Path, *,
                    archetype=None, harness=None, user_impl=None, resume_dir=None,
-                   extra_days=0, run_id=None) -> Path:
+                   extra_days=0, run_id=None, llm_overrides=None) -> Path:
     """live + demo agent：预生成 run_id，spawn demo 回环线程，跑 episode。
 
     demo agent 与外部 agent 走同一 HTTP 协议（ASGI 回环，不开端口）；
     外部接入（OpenClaw、Hermes 等）请用 serve + python -m usersim agent。
+    llm_overrides：按 run 的模型覆盖（{"user": {...}, "assistant": {...}}），记入 meta。
     """
     from datetime import datetime, timezone
 
@@ -36,13 +37,14 @@ def _run_live_demo(seed: int, days: int, cfg, out_root: Path, *,
     run_id = run_id or f"live_{seed}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S')}"
     stop, _threads = spawn_demo_agents(
         broker=BROKER, harness_name=harness, user_impl=user_impl, run_id=run_id,
-        log_dir=out_root / run_id)
+        log_dir=out_root / run_id, llm_overrides=llm_overrides)
     try:
         return run_live(seed=seed, days=days, cfg=cfg, out_root=out_root,
                         archetype=archetype, resume_dir=resume_dir, extra_days=extra_days,
                         run_id=run_id, harness=harness, broker=BROKER, attach="demo",
                         prompt_versions=prompt_versions(),
-                        profiles={"user": user_impl, "assistant": harness})
+                        profiles={"user": user_impl, "assistant": harness},
+                        llm_overrides=llm_overrides)
     finally:
         stop.set()
 
@@ -254,7 +256,8 @@ def main() -> None:
         run_dir = _run_live_demo(seed=meta["seed"], days=meta["days"] + args.extra_days, cfg=cfg,
                                  out_root=args.run_dir.parent, resume_dir=args.run_dir,
                                  extra_days=args.extra_days, harness=harness_name,
-                                 user_impl=(meta.get("profiles") or {}).get("user"))
+                                 user_impl=(meta.get("profiles") or {}).get("user"),
+                                 llm_overrides=meta.get("llm_overrides") or None)
         report = evaluate_run(run_dir, cfg)
         print(format_summary(report))
     elif args.cmd == "bench":

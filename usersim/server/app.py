@@ -54,6 +54,10 @@ async def _startup() -> None:
     global MAIN_LOOP
     MAIN_LOOP = asyncio.get_running_loop()
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    # 后台预热模型发现缓存（探测有网络往返，不阻塞启动）
+    from usersim.llm.discovery import discover_models
+
+    threading.Thread(target=discover_models, daemon=True).start()
 
 
 def _broadcast(handle: RunHandle, event: dict) -> None:
@@ -74,7 +78,8 @@ def _execute(handle: RunHandle, seed: int, days: int,
              archetype: str | None = None, resume_dir: Path | None = None, extra_days: int = 0,
              harness: str | None = None, user_impl: str | None = None,
              user_agent: str = "demo",
-             assistant_agent: str = "demo") -> None:
+             assistant_agent: str = "demo",
+             llm_overrides: dict | None = None) -> None:
     def on_event(ev: dict) -> None:
         if ev["type"] == "slot":
             handle.progress["slot"] = ev["data"]["t_logical"] + 1
@@ -94,18 +99,22 @@ def _execute(handle: RunHandle, seed: int, days: int,
         }
         roles = tuple(r for r, m in (("user", user_agent), ("assistant", assistant_agent))
                       if m == "demo")
+        # 外部角色不走 demo 通道：其模型覆盖不生效，从可复现性凭证里剔除
+        llm_overrides = {r: o for r, o in (llm_overrides or {}).items() if r in roles} or None
         if roles:
             from usersim.agents.client import spawn_demo_agents
 
             stop, _threads = spawn_demo_agents(
                 broker=BROKER, harness_name=harness_name, user_impl=impl_name,
                 run_id=handle.run_id,
-                log_dir=OUT_ROOT / handle.run_id, roles=roles)
+                log_dir=OUT_ROOT / handle.run_id, roles=roles,
+                llm_overrides=llm_overrides)
         run_dir = run_live(seed=seed, days=days, cfg=cfg, out_root=OUT_ROOT, on_event=on_event,
                            archetype=archetype, resume_dir=resume_dir, extra_days=extra_days,
                            run_id=handle.run_id, harness=harness_name, broker=BROKER,
                            attach="demo" if assistant_agent == "demo" else "external",
-                           prompt_versions=prompt_versions(), profiles=profiles)
+                           prompt_versions=prompt_versions(), profiles=profiles,
+                           llm_overrides=llm_overrides)
         handle.run_dir = run_dir
         report = evaluate_run(run_dir, cfg)
         handle.status = "finished"
@@ -119,6 +128,20 @@ def _execute(handle: RunHandle, seed: int, days: int,
             stop.set()
 
 
+def _parse_model_overrides(assistant_model: str = "", user_model: str = "") -> dict | None:
+    """"provider/model" 选择值 → llm_overrides（空串/缺省 = 配置默认；无法解析的忽略）。"""
+    out: dict = {}
+    for role, raw in (("assistant", assistant_model), ("user", user_model)):
+        raw = (raw or "").strip()
+        if not raw:
+            continue
+        provider, sep, model = raw.partition("/")
+        if not sep or not provider or not model:
+            continue
+        out[role] = {"provider": provider, "model": model}
+    return out or None
+
+
 class StartRunRequest(BaseModel):
     # replay 模式已下线：启动即 live（真实 LLM 经 agent 接口接入）
     seed: int | None = None
@@ -128,6 +151,8 @@ class StartRunRequest(BaseModel):
     user_impl: str | None = None   # demo 用户实现（profiles/ 文件名，默认 config 的 default）
     user_agent: str = "demo"       # demo=服务端起回环 demo；external=等待外部 agent 轮询接入
     assistant_agent: str = "demo"  # 同上（OpenClaw、Hermes 等经 /api/agent/* 接入）
+    assistant_model: str = ""      # 助手模型覆盖（"provider/model"，空 = 配置默认）
+    user_model: str = ""           # demo 用户模型覆盖（同上）
 
 
 @app.post("/api/runs")
@@ -145,11 +170,20 @@ def start_run(req: StartRunRequest) -> dict:
     def _wrap() -> None:
         _execute(handle, seed, days, archetype=req.archetype,
                  harness=req.harness, user_impl=req.user_impl, user_agent=req.user_agent,
-                 assistant_agent=req.assistant_agent)
+                 assistant_agent=req.assistant_agent,
+                 llm_overrides=_parse_model_overrides(req.assistant_model, req.user_model))
 
     handle.thread = threading.Thread(target=_wrap, daemon=True)
     handle.thread.start()
     return {"started": True, "run_id": run_id, "seed": seed, "days": days, "mode": "live"}
+
+
+@app.get("/api/models")
+def list_models(refresh: bool = False) -> dict:
+    """各 provider 可用模型列表（前端模型选择下拉数据源；?refresh=1 强制重探）。"""
+    from usersim.llm.discovery import discover_models
+
+    return discover_models(refresh=refresh)
 
 
 @app.get("/api/harnesses")
@@ -189,6 +223,10 @@ class StartBenchRequest(BaseModel):
     max_episodes: int | None = None
     concurrency: int | None = None   # episode 并发数（None = 全部组合同时启动）
     bench_id: str | None = None      # 复用已有 bench 目录断点续跑（补种子/重评估）
+    # 模型组：assistant 多选（"provider/model"，与 groups 笛卡尔积；None/空 = 仅配置默认一组），
+    # user 单选（全组共用，None = 配置默认）
+    assistant_models: list[str] | None = None
+    user_model: str | None = None
 
 
 @app.post("/api/bench")
@@ -199,9 +237,11 @@ def start_bench(req: StartBenchRequest) -> dict:
     seeds = _parse_seeds(req.seeds)
     groups = req.groups or ["reference", "stub"]
     archetypes: list = list(req.archetypes) if req.archetypes else [None]
+    models: list = [m for m in (req.assistant_models or []) if m] or [None]
     spec = BenchSpec(seeds=seeds, days=req.days, groups=groups,
                      archetypes=archetypes,
-                     concurrency=req.concurrency)
+                     concurrency=req.concurrency,
+                     models=models, user_model=req.user_model or None)
     n_ep = len(spec.episodes())
 
     cap = req.max_episodes
@@ -360,7 +400,8 @@ def continue_run(run_id: str, req: ContinueRunRequest) -> dict:
         harness_name = h.split(":", 1)[1] if ":" in h else h
         _execute(handle, meta["seed"], total_days,
                  resume_dir=d, extra_days=req.extra_days,
-                 harness=harness_name, user_agent=attach, assistant_agent=attach)
+                 harness=harness_name, user_agent=attach, assistant_agent=attach,
+                 llm_overrides=meta.get("llm_overrides") or None)  # 续跑沿用启动时的模型覆盖
 
     handle.thread = threading.Thread(target=_wrap, daemon=True)
     handle.thread.start()

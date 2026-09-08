@@ -406,6 +406,8 @@ class RunMeta(BaseModel):
     prompt_versions: dict = {}  # 各 agent 的 PROMPT_VERSION
     profiles: dict = {}  # 各角色选用的 profile：{"user": "standard", "assistant": "openclaw"}
                          # legacy replay 存档为 {"user": "scripted", "assistant": "scripted:<quality>"}
+    # run 级模型覆盖（{"user": {"provider":..,"model":..}, "assistant": {...}}；空 = 配置默认）
+    llm_overrides: dict = {}
 
 
 UserContext.model_rebuild()

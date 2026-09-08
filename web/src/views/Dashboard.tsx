@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
-import { api, Catalog, RunGroup, RunItem } from '../api'
+import { api, Catalog, ModelsResponse, RunGroup, RunItem } from '../api'
+import { modelOptGroups } from '../components/models'
 import { VERDICTS, cssVar, useReducedMotion } from '../components/theme'
 import { Badge, Button } from '../components/ui'
 
@@ -10,8 +11,9 @@ export default function Dashboard({ onOpen }: { onOpen: (runId: string) => void 
   const [groups, setGroups] = useState<RunGroup[]>([])
   const [openGroupId, setOpenGroupId] = useState<string | null>(null)  // 点进的分组文件夹
   const [catalog, setCatalog] = useState<Catalog | null>(null)
-  const [form, setForm] = useState({ seed: 42, days: 30, archetype: '', harness: '' })
+  const [form, setForm] = useState({ seed: 42, days: 30, archetype: '', harness: '', assistant_model: '', user_model: '' })
   const [harnesses, setHarnesses] = useState<{ name: string; doc: string }[]>([])
+  const [models, setModels] = useState<ModelsResponse | null>(null)
   const [starting, setStarting] = useState(false)
   const [selecting, setSelecting] = useState(false)
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -29,6 +31,7 @@ export default function Dashboard({ onOpen }: { onOpen: (runId: string) => void 
       setHarnesses(r.items)
       setForm((f) => ({ ...f, harness: f.harness || r.default }))
     }).catch(() => {})
+    api.models().then(setModels).catch(() => {})  // 拉取失败静默降级为只有"默认"项
     const id = setInterval(refresh, 4000)
     return () => clearInterval(id)
   }, [])
@@ -209,6 +212,20 @@ export default function Dashboard({ onOpen }: { onOpen: (runId: string) => void 
               {harnesses.map((h) => (
                 <option key={h.name} value={h.name} title={h.doc}>{h.name}</option>
               ))}
+            </select>
+          </label>
+          <label className="text-xs text-t2">
+            助手模型
+            <select value={form.assistant_model} onChange={(e) => setForm({ ...form, assistant_model: e.target.value })} className={field}>
+              <option value="">默认（配置）</option>
+              {modelOptGroups(models)}
+            </select>
+          </label>
+          <label className="text-xs text-t2">
+            用户模型
+            <select value={form.user_model} onChange={(e) => setForm({ ...form, user_model: e.target.value })} className={field}>
+              <option value="">默认（配置）</option>
+              {modelOptGroups(models)}
             </select>
           </label>
           <label className="text-xs text-t2">

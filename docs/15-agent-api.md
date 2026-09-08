@@ -126,7 +126,10 @@ demo 实现（prompt v3）意图由用户侧 LLM 生成，只用 `context` 语�
 | `spawn_demo_agents` | `usersim/agents/client.py` | 组装点：为本进程 broker 起 mini ASGI app + 回环 demo 线程 |
 
 接入方式记录进 `meta.json` 的 `harness` 字段：`demo:reference` / `external`
-（旧格式 `reference` 按 demo 读取）。
+（旧格式 `reference` 按 demo 读取）。按 run 的模型覆盖（`POST /api/runs` 的
+`assistant_model` / `user_model`，形如 `"provider/model"`）记入 `meta.json` 的
+`llm_overrides`，续跑（`/api/runs/{id}/continue`）自动沿用；可选模型清单由
+`GET /api/models`（`?refresh=1` 强制重探）提供。
 
 ### 三种用法
 

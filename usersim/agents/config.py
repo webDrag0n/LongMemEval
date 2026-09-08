@@ -109,14 +109,21 @@ def load_impl(role: str, name: str | None = None) -> dict[str, Any]:
     return impls[key]
 
 
-def load_impl_llm(role: str, spec: dict[str, Any]) -> LLMRole:
-    """实现的 LLM 配置：impl [llm] 覆盖角色 config.toml [llm]（provider 引用 + 参数）。"""
+def load_impl_llm(role: str, spec: dict[str, Any],
+                  overrides: dict[str, Any] | None = None) -> LLMRole:
+    """实现的 LLM 配置：run 级 overrides > impl [llm] > 角色 config.toml [llm]。
+
+    overrides 形如 {"provider": "moonshot", "model": "kimi-k2-0905-preview"}（可只给部分键），
+    在角色/impl 合并之后再合并——按 run 的模型选择即经此通道生效。
+    """
     role_llm = load_agent_config(role).get("llm", {})
     impl_llm = spec.get("llm", {}) or {}
-    provider = impl_llm.get("provider") or role_llm.get("provider")
+    run_ov = overrides or {}
+    provider = run_ov.get("provider") or impl_llm.get("provider") or role_llm.get("provider")
     if not provider:
         raise ConfigError(
             f"实现 {spec.get('name')!r} 与 agents/{ROLE_DIRS[role]}/config.toml 都未给 [llm] provider")
-    overrides = {**{k: v for k, v in role_llm.items() if k != "provider"},
-                 **{k: v for k, v in impl_llm.items() if k != "provider"}}
-    return resolve_provider(str(provider), overrides)
+    params = {**{k: v for k, v in role_llm.items() if k != "provider"},
+              **{k: v for k, v in impl_llm.items() if k != "provider"},
+              **{k: v for k, v in run_ov.items() if k != "provider"}}
+    return resolve_provider(str(provider), params)

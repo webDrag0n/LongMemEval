@@ -7,7 +7,8 @@ benchmark 对被测 agent 的内部结构零假设。
 **实现由配置文件定义，新增 CLI agent 不需要改代码**：
 `agents/assistant/profiles/<name>.toml`（type = "cli"）描述三件事——
 
-- `[cli] argv`：命令行模板，占位符 {message} {timeout} {session} {uid}；
+- `[cli] argv`：命令行模板，占位符 {message} {timeout} {session} {uid} {model}
+  （{model} 取 run 级模型覆盖，缺省用 `[cli] model` 默认值）；
 - `[cli.session]`：跨 turn 连续性策略——
   `mode="key"`（每轮带固定会话 key，{uid} 每实例渲染一次，如 openclaw 的
   --session-key，避免污染用户主会话）；
@@ -224,7 +225,7 @@ class CliHarness:
 
     PROMPT_VERSION = "v3"  # v3：每轮注入动态恢复目录（与 reference 信息对等）；v2：画像反馈块+任务提醒
 
-    def __init__(self, spec: dict, client=None):
+    def __init__(self, spec: dict, client=None, model_override: str | None = None):
         # client 不用（CLI 自带模型通道）；保留参数以符合 Harness(client) 构造协议
         self.spec = spec
         self.name = str(spec.get("name", "cli"))
@@ -238,6 +239,14 @@ class CliHarness:
         self.argv_tpl = [str(a) for a in cli.get("argv", [])]
         if not self.argv_tpl or not any("{message}" in a for a in self.argv_tpl):
             raise ConfigError(f"实现 {self.name!r} 的 [cli] argv 必须含 {{message}} 占位符")
+
+        # {model} 占位符：run 级覆盖优先，其次 [cli] model 默认值；
+        # argv 含占位符却两头都没有 → 构造期报错（不把字面 {model} 传给子进程）
+        self.model = str(model_override or cli.get("model") or "")
+        if any("{model}" in a for a in self.argv_tpl) and not self.model:
+            raise ConfigError(
+                f"实现 {self.name!r} 的 [cli] argv 含 {{model}} 占位符，"
+                f"但既无 [cli] model 默认值也无 run 级模型覆盖")
 
         sess = cli.get("session") or {}
         self.sess_mode = str(sess.get("mode", "none"))
@@ -284,6 +293,7 @@ class CliHarness:
                  .replace("{timeout}", str(int(self.timeout)))
                  .replace("{session}", self._session_value())
                  .replace("{uid}", self.uid)
+                 .replace("{model}", self.model)
                 for a in args]
 
     def _argv(self, message: str, resume: bool) -> list[str]:

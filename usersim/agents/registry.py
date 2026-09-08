@@ -34,8 +34,12 @@ def default_name() -> str:
     return default_impl("assistant")
 
 
-def create(name: str | None, client):
-    """按实现名构造 Harness 实例（缺省取默认实现）。"""
+def create(name: str | None, client, model_override: str | None = None):
+    """按实现名构造 Harness 实例（缺省取默认实现）。
+
+    model_override：run 级模型覆盖（仅 type=cli 的 {model} 占位符使用；
+    package 实现的模型覆盖走 client 侧的 llm_overrides）。
+    """
     spec = load_impl("assistant", name)
     typ = spec.get("type")
     if typ == "package":
@@ -45,6 +49,6 @@ def create(name: str | None, client):
     if typ == "cli":
         from usersim.agents.cli_agent import CliHarness
 
-        return CliHarness(spec, client)
+        return CliHarness(spec, client, model_override=model_override)
     raise ConfigError(
         f"实现 {spec['name']!r} 的 type {typ!r} 未知（可选: {' | '.join(_KNOWN_TYPES)}）")

@@ -74,10 +74,13 @@ def spawn_demo_agents(*, broker=None, harness_name: str | None = None,
                       user_impl: str | None = None,
                       run_id: str | None = None, log_dir: Path | None = None,
                       roles: tuple[str, ...] = ("user", "assistant"),
-                      base_url: str | None = None) -> tuple[threading.Event, list[threading.Thread]]:
+                      base_url: str | None = None,
+                      llm_overrides: dict | None = None) -> tuple[threading.Event, list[threading.Thread]]:
     """为本进程 broker spawn demo agent 线程（demo = 与外部 agent 完全同协议的第一方实现）。
 
     返回 (stop_event, threads)：run 结束后置 stop_event 终止轮询线程。
+    llm_overrides：按 run 的模型覆盖，形如 {"user": {"provider":..,"model":..},
+    "assistant": {...}}；None 表示无覆盖（用配置默认）。
     """
     from fastapi import FastAPI
 
@@ -97,7 +100,8 @@ def spawn_demo_agents(*, broker=None, harness_name: str | None = None,
     threads: list[threading.Thread] = []
     for role in roles:
         handler = make_demo_handler(role, harness_name=harness_name,
-                                    impl_name=user_impl, log_dir=log_dir)
+                                    impl_name=user_impl, log_dir=log_dir,
+                                    llm_overrides=llm_overrides)
         client = AgentClient(role, handler, app=app, base_url=base_url, run_id=run_id,
                              poll_timeout=poll_timeout)
         t = threading.Thread(target=client.serve_forever, args=(stop,),
@@ -108,13 +112,16 @@ def spawn_demo_agents(*, broker=None, harness_name: str | None = None,
 
 
 def make_demo_handler(role: str, *, harness_name: str | None = None,
-                      impl_name: str | None = None, log_dir: Path | None = None):
+                      impl_name: str | None = None, log_dir: Path | None = None,
+                      llm_overrides: dict | None = None):
     """按角色构造 demo agent 的请求处理函数。
 
     实现来自 `agents/<role>/profiles/*.toml`（增删文件即增删实现）：
     user 由 `impl_name` 选择（默认 config.toml 的 default）；
     assistant 由 `harness_name` 选择。
+    llm_overrides 形如 {"user": {...}, "assistant": {...}}，此处取本角色一份。
     """
+    ov = (llm_overrides or {}).get(role)
     if role == "user":
         import importlib
 
@@ -127,32 +134,37 @@ def make_demo_handler(role: str, *, harness_name: str | None = None,
                 f"user 实现 {spec['name']!r} 的 type {spec.get('type')!r} 未知（可选: package）")
         folder = str(spec.get("impl", spec["name"]))
         module = importlib.import_module(f"agents.user.{folder}")
-        return module.create(_make_llm_client("user", log_dir, spec),
+        return module.create(_make_llm_client("user", log_dir, spec, overrides=ov),
                              spec.get("behavior", {}) or {})
     if role == "assistant":
         from usersim.agents.demo import DemoAssistantAgent
 
-        return DemoAssistantAgent(_make_harness(harness_name, log_dir)).handle
+        return DemoAssistantAgent(_make_harness(harness_name, log_dir, ov)).handle
     raise ValueError(f"未知 demo 角色 {role!r}")
 
 
-def _make_llm_client(role: str, log_dir: Path | None, spec: dict | None = None):
+def _make_llm_client(role: str, log_dir: Path | None, spec: dict | None = None,
+                     overrides: dict | None = None):
     from usersim.agents.config import load_agent_llm, load_impl_llm
     from usersim.config import load_llm_runtime
     from usersim.llm import LLMClient
 
-    llm_role = load_impl_llm(role, spec) if spec is not None else load_agent_llm(role)
+    llm_role = load_impl_llm(role, spec, overrides) if spec is not None else load_agent_llm(role)
     client = LLMClient(llm_role, load_llm_runtime())
     if log_dir is not None:
         client.set_log_dir(log_dir)
     return client
 
 
-def _make_harness(harness_name: str | None, log_dir: Path | None):
+def _make_harness(harness_name: str | None, log_dir: Path | None,
+                  overrides: dict | None = None):
     from usersim.agents.config import load_impl
     from usersim.agents.registry import create
 
     # profile 的 [llm] 覆盖必须进 client——此前只传角色级配置，
     # reference_pro 之类"同实现换模型"的 profile 会被静默忽略（R6 实测）
     spec = load_impl("assistant", harness_name)
-    return create(harness_name, _make_llm_client("assistant", log_dir, spec))
+    # cli harness 的模型覆盖用全串（如 deepseek/deepseek-v4-flash），provider 键忽略
+    model_override = (overrides or {}).get("model")
+    return create(harness_name, _make_llm_client("assistant", log_dir, spec, overrides),
+                  model_override=model_override)

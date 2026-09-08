@@ -64,7 +64,7 @@ def _recovery_catalog(world) -> list[dict]:
 
 def _write_meta(run_dir: Path, run_id: str, world, mode: str, quality: str | None,
                 harness: str = "reference", prompt_versions: dict | None = None,
-                profiles: dict | None = None) -> None:
+                profiles: dict | None = None, llm_overrides: dict | None = None) -> None:
     """meta.json：run 开始时即写入（运行中也可被列表/打开），结束时可重写。
 
     重写时合并 demo agent 侧 LLMClient 落盘的 reported_models.json（provider 实际
@@ -92,6 +92,7 @@ def _write_meta(run_dir: Path, run_id: str, world, mode: str, quality: str | Non
         persona=world.persona,
         llm_roles=llm_roles_summary(),
         llm_reported=llm_reported,
+        llm_overrides=llm_overrides or {},  # 有覆盖时落盘，续跑从 meta 读回
     )
     (run_dir / "meta.json").write_text(json.dumps(meta.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -161,7 +162,8 @@ def run_live(seed: int, days: int, cfg: Namespace, out_root: Path,
              run_id: str | None = None, harness: str | None = None,
              broker=None, attach: str = "demo",
              prompt_versions: dict | None = None,
-             profiles: dict | None = None) -> Path:
+             profiles: dict | None = None,
+             llm_overrides: dict | None = None) -> Path:
     """真实运行模式：用户/助手 agent 经 AgentBroker（agent 接口）接入。支持续跑。
 
     agent 的接入由调用方负责（见 docs/15-agent-api.md）：
@@ -172,6 +174,7 @@ def run_live(seed: int, days: int, cfg: Namespace, out_root: Path,
     harness: meta 记录的助手标识（demo 时为 registry 名，仅作可复现性凭证）。
     attach: "demo" | "external"，记入 meta.harness（如 "demo:reference" / "external"）。
     profiles: meta 记录的各角色 profile（{"user": ..., "assistant": ...}，调用方解析默认值后传入）。
+    llm_overrides: meta 记录的按 run 模型覆盖（{"user": {...}, "assistant": {...}}）。
     """
     from pydantic import ValidationError
 
@@ -218,7 +221,8 @@ def run_live(seed: int, days: int, cfg: Namespace, out_root: Path,
 
     _write_meta(run_dir, run_id, world, "live", None, harness=meta_harness,
                 prompt_versions=prompt_versions,
-                profiles=profiles)  # 开始时即写 meta
+                profiles=profiles,
+                llm_overrides=llm_overrides)  # 开始时即写 meta
 
     # 续跑：把存档的 agent_state 回灌 broker，agent 的首个请求即可拿到
     for role, st in saved_agent_state.items():
@@ -514,7 +518,8 @@ def run_live(seed: int, days: int, cfg: Namespace, out_root: Path,
             on_event({"type": "slot", "data": settlement.model_dump()})
 
     _write_meta(run_dir, run_id, world, "live", None, harness=meta_harness,
-                prompt_versions=prompt_versions, profiles=profiles)
+                prompt_versions=prompt_versions, profiles=profiles,
+                llm_overrides=llm_overrides)
     agent_state = {role: broker.get_state(run_id, role) for role in ("user", "assistant")}
     _save_state(run_dir, world, sess_counter, turn_counter, agent_state=agent_state)
     return run_dir
