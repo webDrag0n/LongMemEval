@@ -1,0 +1,11 @@
+# 记忆系统对比 harness · graphiti
+# type=package → agents/assistant/memory_harness/，create(client, spec=spec) 构造
+# [mem] system 选记忆 adapter（见 memory_harness/adapters/）
+# 模型统一走 usersim LLMClient（已配 vmic endpoint deepseek_v4_flash）
+type = "package"
+prompt_version = "v3-mem"
+description = "记忆系统对比 harness（graphiti）"
+impl = "memory_harness"
+
+[mem]
+system = "graphiti"

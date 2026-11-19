@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongAgentEval：作为 benchmark，为什么现在还不能评估模型、记忆和 harness</title>
+<style>
+:root{
+  --ink:#172E43; --mid:#4F5D68; --rule:#D7DEE3; --faint:#EEF2F4; --bg:#FBFCFD;
+  --assistant:#24558D; --assistant-bg:#E8EFF8; --user:#006B67; --user-bg:#E3F1EE;
+  --exec:#965000; --exec-bg:#F7E8CF; --control:#92A0AA; --memory:#6F9BC9;
+  --red:#B6403A; --red-bg:#F8E7E5; --ok:#2E8B57;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px 80px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:36px 0 24px;font-size:13.5px;line-height:1.5}
+nav .t{font-weight:700;color:var(--mid);letter-spacing:.08em;font-size:12px;margin-bottom:10px}
+nav a{display:block;color:var(--mid);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--rule)}
+nav a:hover{color:var(--assistant);border-left-color:var(--assistant)}
+nav a.sub{padding-left:26px;font-size:12.5px}
+main{min-width:0;padding-top:48px}
+header.hero{border-bottom:1px solid var(--rule);padding-bottom:28px;margin-bottom:8px}
+h1{font-size:30px;line-height:1.35;margin:0 0 14px;letter-spacing:-.01em}
+.meta{color:var(--mid);font-size:14px}
+h2{font-size:23px;margin:56px 0 10px;padding-top:8px;line-height:1.4}
+h2 .n{color:var(--assistant);margin-right:8px}
+h3{font-size:18px;margin:34px 0 6px}
+p{margin:10px 0}
+a{color:var(--assistant)}
+code{font:13px/1.5 "SF Mono",Menlo,Consolas,monospace;background:var(--faint);padding:1px 5px;border-radius:4px}
+.lead{font-size:17px;color:var(--ink)}
+.box{border:1px solid var(--rule);border-radius:10px;padding:16px 20px;margin:18px 0;background:#fff}
+.box.verdict{border-left:5px solid var(--assistant);background:var(--assistant-bg)}
+.box.warn{border-left:5px solid var(--red);background:var(--red-bg)}
+.box.note{border-left:5px solid var(--exec);background:var(--exec-bg)}
+.box h4{margin:0 0 6px;font-size:15px}
+.box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.card{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:#fff}
+.card .q{font-size:13px;color:var(--mid);margin-bottom:4px}
+.card .a{font-weight:700;font-size:17px;line-height:1.4}
+.card .a.no{color:var(--red)} .card .a.part{color:var(--exec)}
+.card .w{font-size:13.5px;color:var(--mid);margin-top:6px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px;background:#fff}
+th,td{border:1px solid var(--rule);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--faint);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{background:#FFF8E7}
+caption{caption-side:bottom;text-align:left;font-size:13px;color:var(--mid);padding-top:6px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;margin-right:6px;font-weight:600;vertical-align:1px}
+.tag.hi{background:var(--red-bg);color:var(--red)} .tag.md{background:var(--exec-bg);color:var(--exec)} .tag.lo{background:var(--faint);color:var(--mid)}
+.tag.fix{background:var(--user-bg);color:var(--user)}
+figure{margin:22px 0;padding:16px 16px 10px;border:1px solid var(--rule);border-radius:10px;background:#fff}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13.5px;color:var(--mid);margin-top:8px;line-height:1.6}
+.issue{border:1px solid var(--rule);border-radius:12px;background:#fff;margin:22px 0;overflow:hidden}
+.issue>.hd{display:flex;gap:12px;align-items:baseline;padding:13px 20px;background:var(--faint);border-bottom:1px solid var(--rule)}
+.issue>.hd .id{font-weight:800;color:var(--assistant);font-size:15px}
+.issue>.hd .ti{font-weight:700;font-size:17px}
+.issue>.bd{padding:6px 20px 14px}
+.issue .lab{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mid);margin:14px 0 2px}
+ul,ol{margin:6px 0 6px 1.2em;padding:0}
+li{margin:4px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.small{font-size:13.5px;color:var(--mid)}
+.src{font-size:12.5px;color:var(--mid);border-top:1px dashed var(--rule);margin-top:12px;padding-top:6px}
+footer{margin-top:60px;border-top:1px solid var(--rule);padding-top:18px;font-size:13.5px;color:var(--mid)}
+.pill{display:inline-block;border:1px solid var(--rule);border-radius:6px;padding:0 7px;font-size:12.5px;background:#fff;margin:0 2px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}nav{display:none}.cards,.cols{grid-template-columns:1fr}}
+@media print{nav{display:none}.wrap{display:block}.issue,figure,.box{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <div class="t">目录</div>
+  <a href="#s0">0 结论</a>
+  <a href="#s1">1 问题总览</a>
+  <a href="#s2">2 为什么测不了「模型」</a>
+  <a class="sub" href="#a1">A1 区分度来自一个差助手</a>
+  <a class="sub" href="#a2">A2 分数先是预订数</a>
+  <a class="sub" href="#a3">A3 世界吞掉了能力</a>
+  <a class="sub" href="#a4">A4 单一用户与单一世界</a>
+  <a class="sub" href="#a5">A5 阈值与评分带</a>
+  <a href="#s3">3 为什么测不了「harness」</a>
+  <a class="sub" href="#b1">B1 没有受控的梯度</a>
+  <a class="sub" href="#b2">B2 reference 做了半个助手</a>
+  <a class="sub" href="#b3">B3 接口不匹配</a>
+  <a href="#s4">4 为什么测不了「记忆」</a>
+  <a class="sub" href="#c1">C1 任务不需要记忆</a>
+  <a class="sub" href="#c2">C2 没有记忆系统的对照</a>
+  <a class="sub" href="#c3">C3 记忆没有被用到</a>
+  <a class="sub" href="#c4">C4 UUS 不是记忆指标</a>
+  <a href="#s5">5 实验设计与可复现性</a>
+  <a href="#s6">6 改进方案</a>
+  <a class="sub" href="#p0">P0 先修</a>
+  <a class="sub" href="#p1">P1 评分与统计</a>
+  <a class="sub" href="#p2">P2 任务与世界</a>
+  <a class="sub" href="#p3">P3 三个轴的受控实验</a>
+  <a href="#s7">7 论文怎么写</a>
+  <a href="#s8">8 证据与局限</a>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>LongAgentEval 作为 benchmark，为什么现在评估不好模型、记忆和 harness</h1>
+  <div class="meta">基于 <code>data/runs20261116</code>（182 个有效 reference 运行、33 个记忆批次运行）、<code>code/usersim</code> 源码和 <code>tex/bench</code> 的分析结果 · 2026-11-18 · 所有新数字由 <code>tex/bench/validity_probes.py</code> 重算，不调用 LLM</div>
+</header>
+
+<section id="s0">
+<h2><span class="n">0</span>结论</h2>
+<p class="lead">这个 benchmark 能稳定测出两件事：一个助手是不是严重失败，以及一次预订是否真的被世界执行。它还不能回答「哪个模型更强」「哪个 harness 更好」「记忆有没有用」，原因是分数主要由预订次数和用户模型决定，而模型、harness、记忆这三个因素都没有被单独拿出来变化。</p>
+
+<div class="cards">
+  <div class="card"><div class="q">模型：能排名吗？</div><div class="a no">只能分出最差的一个</div>
+  <div class="w">去掉 gpt-5.4-nano 后，助手只解释 4.9% 的方差；其余 9 个助手的 36 个两两对比里只有 3 个显著（都是 deepseek-v4-pro 低于三个 GPT 系助手）。</div></div>
+  <div class="card"><div class="q">harness：能比较吗？</div><div class="a no">不能</div>
+  <div class="w">没有「同一模型、逐项打开脚手架」的实验。reference 自带跟踪器和订单重试，别的条件没有，比较的是整套系统，不是 harness 的某个设计。</div></div>
+  <div class="card"><div class="q">记忆：能评估吗？</div><div class="a no">不能</div>
+  <div class="w">7 个记忆系统与 reference 的差距 −0.037，区间包含 0；记忆批次的对话全文中位数约 6.6k token，放进上下文即可，任务不依赖记忆。</div></div>
+</div>
+
+<div class="box verdict">
+<h4>三个根本问题</h4>
+<ol>
+<li><b>分数测的主要是「预订了多少次」，不是「预订得多好」。</b>一个完全不看对话、也不看状态的固定脚本，预订次数在 30 到 40 次（多数助手所在的区间）时，得分落在助手的预订曲线上下 0.05 以内；每 2 个时段订一次休息/居家得 0.734，比 178 个助手运行里 167 个都高。</li>
+<li><b>模型、harness、记忆三个因素没有被分开。</b>reference 条件里是「模型 + 跟踪器 + 订单记忆 + 兜底规则」，记忆条件里是「同一模型 + 别的提示词 + 记忆层」，CLI 条件里是「整个外部 agent」。每一对比较同时改了好几样东西。</li>
+<li><b>任务本身不需要记忆，也不奖励理解用户。</b>三个 persona 的活动偏好完全相同；对话全文放进上下文就够用；助手预订与用户类目偏好的对齐度每提高 0.1，WMR 只增加约 0.02（控制格子和预订量后的相关估计），而 UUS 是在运行结束时对一份由模拟用户 LLM 填写的问卷打分。</li>
+</ol>
+</div>
+
+<p>这并不否定现有工作的价值：规则世界、可复算的 WMR、动作日志这三样是成立的，而且已经足够发现很具体的问题（比如下面的 A3、B3）。需要改的是把它从「测量系统」补成「能对三个因素分别下结论的 benchmark」。第 6 节给出按优先级排好的改法，P0 里的几项不需要新实验。</p>
+</section>
+
+<section id="s1">
+<h2><span class="n">1</span>问题总览</h2>
+<p>下表把问题按「对结论的破坏程度」排序。<span class="tag hi">高</span>表示会让一个主要结论站不住，<span class="tag md">中</span>表示会让结论的适用范围缩小，<span class="tag lo">低</span>表示需要在论文里说明。</p>
+<table>
+<thead><tr><th style="width:52px">编号</th><th>问题</th><th style="width:78px">影响</th><th>一句话证据</th><th style="width:80px">要新实验吗</th></tr></thead>
+<tbody>
+<tr><td>A1</td><td>模型区分度几乎全来自一个差助手</td><td><span class="tag hi">高</span></td><td>去掉 gpt-5.4-nano，助手只占方差 4.9%</td><td>是（重复数）</td></tr>
+<tr><td>A2</td><td>分数主要是预订数量</td><td><span class="tag hi">高</span></td><td>固定脚本在 30 到 40 次预订处与助手持平，在 60 次时 0.734，高于 178 个助手运行里的 167 个</td><td>否</td></tr>
+<tr><td>A3</td><td>世界的实现细节吞掉了能力：大小写、失败原因、时钟</td><td><span class="tag hi">高</span></td><td>22.7% 的「查无此活动」只因首字母大写；助手看不到失败原因</td><td>否（修代码）</td></tr>
+<tr><td>A4</td><td>单一用户 persona、单一世界时间线、单一种子</td><td><span class="tag md">中</span></td><td>三个 persona 的偏好相同；同一 persona 96% 以上运行共用一条时间线</td><td>是</td></tr>
+<tr><td>A5</td><td>评分阈值事后校准，且和助手被告知的目标不一致</td><td><span class="tag md">中</span></td><td>stress 的扣分里 31% 落在助手提示词认为「健康」的范围内</td><td>否</td></tr>
+<tr><td>B1</td><td>没有受控的 harness 梯度</td><td><span class="tag hi">高</span></td><td>reference 对 reference_nomem 只差一个开关，但与其他条件差几处</td><td>是</td></tr>
+<tr><td>B2</td><td>reference 把控制律放进了 harness</td><td><span class="tag hi">高</span></td><td>状态数值由跟踪器覆盖模型输出；模型一单不发时由规则补单</td><td>是</td></tr>
+<tr><td>B3</td><td>外部 agent 的得分取决于工具接口，不取决于能力</td><td><span class="tag hi">高</span></td><td>OpenClaw 139 次预订 0 次被接受，原因是参数名；CLI 提示词里没有工具参数说明</td><td>否（补接口）</td></tr>
+<tr><td>C1</td><td>任务不需要记忆</td><td><span class="tag hi">高</span></td><td>对话全文中位数约 6.6k token</td><td>是（改任务）</td></tr>
+<tr><td>C2</td><td>没有「同一 harness、有无记忆系统」的对照</td><td><span class="tag hi">高</span></td><td>memory_harness 条件里没有 none 档</td><td>是</td></tr>
+<tr><td>C3</td><td>记忆检索的内容不会被用来改变行动</td><td><span class="tag md">中</span></td><td>模型每轮只看到最近 12 句；多数记忆层按「用户当前一句」检索</td><td>否</td></tr>
+<tr><td>C4</td><td>UUS 的标答来自模拟用户的 LLM 作答</td><td><span class="tag md">中</span></td><td>约 30% 的题在同一 persona 的不同运行间答案不同；先验基线 71% 高于所有助手</td><td>是</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s2">
+<h2><span class="n">2</span>为什么测不了「模型」</h2>
+
+<div class="issue" id="a1"><div class="hd"><span class="id">A1</span><span class="ti">区分度来自一个差助手，其余分不开</span><span class="tag hi">高</span></div><div class="bd">
+<div class="lab">现象</div>
+<p>论文里 10 个助手的柱状图看起来有一个梯度，但把 gpt-5.4-nano 拿掉后，梯度基本消失。</p>
+<table>
+<thead><tr><th>数据范围</th><th class="num">运行数</th><th class="num">(用户模型×persona) 格子</th><th class="num">助手</th><th class="num">残差</th></tr></thead>
+<tbody>
+<tr><td>全部 10 个助手</td><td class="num">182</td><td class="num">53.6%</td><td class="num">30.4%</td><td class="num">16.0%</td></tr>
+<tr class="hl"><td>去掉 gpt-5.4-nano</td><td class="num">156</td><td class="num">74.1%</td><td class="num"><b>4.9%</b></td><td class="num">20.9%</td></tr>
+</tbody>
+<caption>各来源占 WMR 方差的份额，用加性模型（格子效应 + 助手效应）拟合。来源：<code>validity_probes.py</code> 第 4 项。</caption>
+</table>
+<p>去掉那个助手后，格子（也就是用户模型和 persona 的组合）解释了 74%，助手只解释 4.9%，比残差噪声 20.9% 还小。论文自己的 Holm 校正结果与此一致：45 个两两对比里 12 个显著，其中 9 个涉及 gpt-5.4-nano，另外 3 个是 deepseek-v4-pro 低于三个 GPT 系助手；不含这两个助手的其余八个助手之间 28 个对比没有一个显著。</p>
+<p>这不等于「其余助手一样」。去掉 gpt-5.4-nano 后，助手因素在加性模型里仍然显著（F(8,131)=3.84，蒙特卡洛 p=0.0004；同一助手同一格子的重复运行不独立，所以这个 p 值偏乐观）。意思是：助手之间有真实差异，但每个差异都小到现有运行数分不开。</p>
+
+<div class="lab">原因</div>
+<ul>
+<li><b>重复数太少。</b>单次运行的标准差约 0.06（论文 0.054 到 0.060）。要以 80% 把握分出 0.05 的差，每个助手大约需要 23 次运行；现在 86% 的 (助手, 用户模型, persona) 格子只有 1 个运行。</li>
+<li><b>用户模型和 persona 的方差太大。</b>用户模型之间的平均 WMR 从 0.39 到 0.75，和助手差异不在一个量级，只能靠加性模型把它扣掉。</li>
+<li><b>助手集合是「一个差的，其余差不多」。</b>这本身可能是真实情况，但 benchmark 没法区分「其余助手真的接近」和「benchmark 分不出来」。</li>
+</ul>
+<table>
+<thead><tr><th class="num">每个助手的运行数 n</th><th class="num">3</th><th class="num">5</th><th class="num">10</th><th class="num">15</th><th class="num">20</th><th class="num">30</th></tr></thead>
+<tbody><tr><td>能以 80% 把握检出的最小差距（双侧 α=0.05）</td><td class="num">0.138</td><td class="num">0.107</td><td class="num">0.075</td><td class="num">0.062</td><td class="num">0.053</td><td class="num">0.044</td></tr></tbody>
+<caption>按单次运行 sd = 0.0602、两组各 n 次运行的简单估算（2.80·sd·√(2/n)），没有做多重比较校正，所以实际需要的运行数更多。这是量级估计，不是论文里的统计检验。</caption>
+</table>
+<p>9 个非 nano 助手的效应范围是 0.010 到 0.097，相邻名次只差 0.003 到 0.021。按上面的估算，分开 0.02 的差需要每个助手约 140 次运行。</p>
+
+<div class="lab">怎么改</div>
+<ul>
+<li>把「排名」从目标里拿掉，改成「分档 + 置信区间」，并在摘要里明确写出。论文现在已经这样写了，保持即可。</li>
+<li>真要排名：固定一个用户模型，每个助手至少 25 次运行（分 0.05 的差），种子要变（见 A4）。</li>
+<li>先用现有数据算一个<b>最小可检差距表</b>，写进论文，让读者知道这个 benchmark 能分辨多大的差。</li>
+</ul>
+<div class="src">来源：<code>depth.json</code> variance_decomposition / additive；<code>overall.json</code>；<code>validity_probes.json</code>。</div>
+</div></div>
+
+<div class="issue" id="a2"><div class="hd"><span class="id">A2</span><span class="ti">分数主要是「订了多少次」</span><span class="tag hi">高</span></div><div class="bd">
+<div class="lab">现象</div>
+<p>下图每个点是一次有效运行。横轴是被世界执行的预订数，纵轴是 WMR。虚线是论文的饱和曲线。红色菱形和紫色方块是我用规则世界离线重放的两个<b>固定脚本</b>：它们不读对话、不读状态，只是每 k 个时段订一次。脚本 A 在「休息」和「居家」之间交替（这两类恰好是该用户评分最高的类别）；脚本 B 循环全部 6 个免费活动，包括该用户评分为负的 work out，所以它不含任何对用户的了解。</p>
+
+<figure>
+<svg viewBox="0 0 760 380" role="img" aria-label="WMR against executed bookings, with two state-blind scripts">
+  <g font-size="12" fill="#4F5D68">
+    <!-- axes -->
+    <line x1="60" y1="320" x2="730" y2="320" stroke="#92A0AA"/>
+    <line x1="60" y1="20" x2="60" y2="320" stroke="#92A0AA"/>
+    <g id="xt"></g><g id="yt"></g>
+    <text x="395" y="360" text-anchor="middle">被世界执行的预订数 / 次运行</text>
+    <text transform="translate(16,170) rotate(-90)" text-anchor="middle">WMR</text>
+  </g>
+  <g id="plot"></g>
+  <g font-size="12" transform="translate(76,30)">
+    <circle cx="6" cy="6" r="4" fill="#24558D" fill-opacity=".55"/><text x="16" y="10" fill="#172E43">助手运行（DeepSeek-V4-Pro 用户）</text>
+    <circle cx="6" cy="26" r="4" fill="#92A0AA" fill-opacity=".7"/><text x="16" y="30" fill="#172E43">助手运行（其他 5 个用户模型）</text>
+    <path d="M2 46 L6 41 L10 46 L6 51 Z" fill="#B6403A"/><text x="16" y="50" fill="#172E43">脚本 A：休息/居家交替（不看对话与状态）</text>
+    <rect x="2" y="61" width="8" height="8" fill="#7E4BA8"/><text x="16" y="70" fill="#172E43">脚本 B：循环全部 6 个免费活动（含用户不喜欢的）</text>
+    <line x1="0" y1="86" x2="12" y2="86" stroke="#965000" stroke-width="2" stroke-dasharray="5 3"/><text x="16" y="90" fill="#172E43">论文的饱和拟合曲线</text>
+  </g>
+</svg>
+<figcaption>每组脚本的 4 个点分别是每 4、3、2、1 个时段订一次（30、40、60、120 次预订）。脚本 A：0.522、0.579、0.734、0.784；脚本 B：0.427、0.505、0.568、0.706。在 30 到 40 次预订这个多数助手所在的区间，脚本 A 比饱和曲线高 0.05（0.522 对 0.473，0.579 对 0.528），脚本 B 低 0.02 到 0.05；在 60 次时 A 高 0.12、B 低 0.05；在 120 次时 A 与曲线持平（0.784 对 0.788），B 低 0.08。脚本在 3 个 persona 上取平均，用 DeepSeek-V4-Pro 的冻结阈值计分。图中红色数字是脚本 A 的 WMR，紫色数字是脚本 B 的 WMR。</figcaption>
+</figure>
+
+<div class="lab">能得出什么，不能得出什么</div>
+<ul>
+<li><b>预订量决定了分数的大部分。</b>两个脚本都不看对话，预订数定在 30 到 40 次时，得分落在助手曲线上下 0.05 以内（40 次预订：A 0.579、B 0.505，曲线 0.528）。预订数更多时，脚本 A 到 0.73 到 0.78，只有 11 个助手运行（共 178 个）不低于 0.70，这 11 个运行全部执行了 70 次以上预订，其中 7 个来自 GPT-5 用户模型、3 个来自 Gemini-3-Flash 用户模型，最高 0.816。</li>
+<li><b>「选什么」有影响，但比「订几次」小，也比预期小。</b>脚本 B 轮换 6 个免费活动（其中 work out 的用户偏好为 −0.29），在 60 次预订时比脚本 A 低 0.17（0.568 对 0.734）。差距来自活动本身的恢复量（休息 energy +0.20、居家 valence +0.06，散步 stress −0.08）加上用户偏好倍率（最多 ±40%）。三个 persona 的类目偏好完全相同，所以这是「知道这一个用户爱休息和居家」的价值，一个固定提示词就能写进去，不需要从对话里学。</li>
+<li><b>「助手理解用户」的贡献在这里没有被分出来。</b>助手的曲线处于脚本 A 与脚本 B 之间，说明助手整体比「不看用户、随机轮换」好一些，又不如「恰好选了高回血活动」的脚本。这是一个对「选择质量」的粗略界定，不是对「理解」的度量。</li>
+<li><b>这里没有说助手没有价值。</b>促成订单本身就是助手能力的一部分（会不会在对话里说服用户接受）。问题是现在的 WMR 把「促成订单」和「选对订单」混在一起，读者没法分开看。</li>
+</ul>
+
+<div class="lab">用预订数校正以后</div>
+<table>
+<thead><tr><th>量</th><th class="num">校正前</th><th class="num">校正后（加入预订数协变量）</th></tr></thead>
+<tbody>
+<tr><td>9 个非 nano 助手的效应标准差</td><td class="num">0.027</td><td class="num"><b>0.013</b></td></tr>
+<tr><td>9 个非 nano 助手的效应范围</td><td class="num">+0.010 … +0.097</td><td class="num">−0.010 … +0.037</td></tr>
+<tr><td>助手效应与每次运行预订数的 Spearman（10 个 / 9 个）</td><td class="num" colspan="2">0.92 / 0.88</td></tr>
+<tr><td>残差 sd</td><td class="num">0.054</td><td class="num">0.045</td></tr>
+</tbody>
+<caption>来源：<code>depth.json</code> assistant_table（effect 与 effect_after_bookings）。</caption>
+</table>
+<p>校正后，9 个助手的差异缩小了一半，范围 −0.010 到 +0.037 小于单次运行噪声的一个标准差。</p>
+
+<div class="lab">怎么改</div>
+<ul>
+<li>把 WMR 拆成两个量并列报告：<b>预订量</b>（执行了多少次）和<b>单位预订的效果</b>（每次执行改善了多少加权缺口）。后者才接近「选得好不好」。</li>
+<li>把<b>固定脚本</b>作为第三条参考线放进主图（现在只有地板和 oracle）。它回答的问题是「不做任何个性化的话能到多少」，是目前最缺的基线。分数应当报告「相对该脚本的增益」。</li>
+<li>给订单加一个<b>预算或次数上限</b>（比如每天最多 2 次，harness 内部已有这条规则，但世界没有）。这样预订量被压平，分数才反映选择质量。</li>
+</ul>
+<div class="src">来源：<code>validity_probes.json</code> blind_script；<code>depth.json</code> dose_response_points（178 点）、dose_response_curve、assistant_table。</div>
+</div></div>
+
+<div class="issue" id="a3"><div class="hd"><span class="id">A3</span><span class="ti">接口与实现细节替模型犯了错</span><span class="tag hi">高</span></div><div class="bd">
+<p>论文说最清楚的失败是「预订世界不提供的活动」，并把它解释为「助手没有把请求落到可行范围内」。逐条检查日志和代码后，这个解释只对了一部分。有三处实现细节在替助手犯错，其中两处对所有条件成立，一处只在 reference 条件成立。</p>
+
+<h3>A3.1 名称匹配区分大小写</h3>
+<p>世界用「别名是否是名称的子串」来匹配活动，别名是小写，匹配区分大小写。同一个请求，只因为首字母大写就被拒绝。</p>
+<table>
+<thead><tr><th>名称</th><th>地点</th><th class="num">小写拼写</th><th class="num">首字母大写等拼写</th></tr></thead>
+<tbody>
+<tr><td>sukiyaki dinner</td><td>（空）</td><td class="num">96 次，<b>0</b> 次被拒</td><td class="num">26 次，<b>26</b> 次被拒</td></tr>
+<tr><td>sukiyaki dinner</td><td>sukiyaki house</td><td class="num">1 次，0 次被拒</td><td class="num">41 次，18 次被拒</td></tr>
+<tr><td>get some proper rest</td><td>home</td><td class="num">270 次，0 次被拒</td><td class="num">2 次，2 次被拒</td></tr>
+<tr><td>work out</td><td>around the block</td><td class="num">68 次，0 次被拒</td><td class="num">2 次，2 次被拒</td></tr>
+<tr class="hl"><td colspan="2"><b>合计：两种拼写都出现过的 126 个「名称+地点」对</b></td><td class="num"><b>2714 次，80 次被拒（2.9%）</b></td><td class="num"><b>479 次，155 次被拒（32.4%）</b></td></tr>
+</tbody>
+<caption>来源：<code>validity_probes.json</code> spelling。「被拒」指世界返回 <code>unsupported</code>。</caption>
+</table>
+<p>把 2594 次「查无此活动」逐条改成小写后重放，<b>590 次（22.7%）会被接受</b>，占全部预订调用的 4.9%。这个比例随助手不同：gemini-3-flash 34%、gemini-3.5-flash 35%、deepseek-v4-pro 27%、gpt-5.4-nano 21%、claude-sonnet-5 11%、gemini-3.1-pro 1%。也就是说，「名称大小写习惯」在单独拉开助手之间的差距。</p>
+<p>论文正文说被拒绝的名字「例如 sukiyaki，目录里没有」。这句话和代码不符：目录里有 Sukiyaki House，别名表也有 <code>sukiyaki</code>。名称里含 sukiyaki 的预订共 1,200 次，927 次被接受，254 次被判为「查无此活动」，这 254 次<b>全部</b>在改成小写后可以解析。归档运行用的 <code>catalog.py</code> 与当前文件哈希相同（<code>f545d46384fb</code>），所以这个重放对应的就是当时的世界代码。论文这句话需要修改，否则会被一行代码推翻。</p>
+<p>粗略估计这个 bug 对分数的影响：把每个助手每次运行里「改小写就能执行」的预订数，按执行比例 88% 和论文饱和曲线在其预订量处的斜率折算，约为 gpt-5.4-nano +0.04、gemini-3-flash +0.03、deepseek-v4-pro +0.02，其余助手不到 +0.015，claude-sonnet-5 和 gemini-3.1-pro 接近 0。这个量级与相邻助手之间 0.003 到 0.021 的差距相当，所以它足以改变中间名次。这是估算，不是重跑，假设被救回的预订与已有预订同样有效。</p>
+
+<h3>A3.2 助手只看到「成功/失败」，看不到原因</h3>
+<p>reference harness 渲染给模型的工具结果是 <code>add_event_todo: failed</code> 这样的一行。我用假 LLM 客户端，把一个带有 <code>search_activities</code> 结果和一次被拒预订的观察对象送进 reference 与 memory_harness 的渲染函数，两者给模型的工具结果都只有 <code>search_activities: ok; add_event_todo: failed</code> 这一行（CLI 条件的渲染函数同样是成功/失败）。失败原因（<code>No place nearby offers ...</code>）、<code>nearest</code> 备选列表和搜索返回的 <code>matches</code> 都没有进入提示词。reference 的系统提示词却写着「没把握时先调 search_activities；无匹配时结果带 nearest，推荐其中一两个」，也就是要求模型做一件它的接口不让它做的事。</p>
+<table>
+<thead><tr><th>度量</th><th class="num">数值</th></tr></thead>
+<tbody>
+<tr><td>search_activities 调用数（182 个有效运行）</td><td class="num">18,365</td></tr>
+<tr><td>被拒后同一会话的下一次预订</td><td class="num">1,596</td></tr>
+<tr><td>　其中与上一次被拒的名称相同</td><td class="num">231（14.5%）</td></tr>
+<tr><td>被拒时返回了 nearest 列表的后续预订</td><td class="num">532</td></tr>
+<tr><td>　其中选了 nearest 里的活动</td><td class="num">18（3.4%）</td></tr>
+</tbody>
+<caption>来源：<code>validity_probes.json</code> feedback。</caption>
+</table>
+<p>助手调用了 18,365 次搜索，却看不到搜索结果。在这种信息条件下，「是否会根据反馈修正预订」这个能力根本无从测起。对重复同名预订的 231 次，不能说模型「不会改」，它们只是没有拿到该改成什么。</p>
+<p class="small">注：我渲染的是当前代码。归档运行的提示词文本不落盘，而 <code>meta.json</code> 里的 <code>prompts</code> 哈希只覆盖 <code>reference/harness.py</code> 和 <code>llm_user.py</code>，不覆盖 <code>prompts/*.txt</code>，所以无法从哈希证明提示词未变。提示词文件的修改时间（reference 为 10 月 15 日）早于第一个有效运行的开始时间（10 月 15 日 14:11 UTC），这只是弱证据。</p>
+
+<h3>A3.3 reference 条件里，助手不知道现在是哪个时段，harness 的补单规则也不知道</h3>
+<p>reference 的每轮消息（<code>user_turn.txt</code>）只有对话历史、今日日程、工具结果和余额，没有「第几天、哪个时段」；memory_harness 和 CLI 的每轮消息开头有 <code>[Day {day} · {slot_name}]</code>。<code>day_offset=0</code> 表示今天，模型要自己猜现在是上午还是晚上。世界接受写进过去时段的预订，但从不执行它。</p>
+<table>
+<thead><tr><th>条件</th><th>提示词里有当前时段</th><th class="num">预订调用里「已接受但写在过去时段」的占比</th></tr></thead>
+<tbody>
+<tr><td>reference</td><td>无</td><td class="num">10.6%</td></tr>
+<tr><td>reference_nomem</td><td>无</td><td class="num">6.1%</td></tr>
+<tr class="hl"><td>7 个记忆系统</td><td>有</td><td class="num"><b>0.4%</b></td></tr>
+</tbody>
+<caption>来源：<code>harness_memory.json</code> mechanism（dated_in_past）。三个条件在别处也不同（B1），所以这是一个提示，不是干净的对照。</caption>
+</table>
+<p>在 reference 的 182 个有效运行里，当前时段不是上午时写下的「今天」预订共 5,201 次，1,058 次（20.3%）写在了已过去的时段。按谁写的拆开：harness 的补单规则写的 378 次里 133 次（35.2%）在过去，因为 <code>pick_slot</code> 按固定顺序（晚上、下午、上午、深夜）找空位，不看当前时段；模型写的 4,823 次里 925 次（19.2%）在过去。</p>
+<div class="box warn"><h4>论文 Fig. 2 的例子需要重写</h4>
+<p>Fig. 2 说「session 1 里助手确认了寿喜烧午餐，但它记录的预订是一个写在已过去时段的 workout」。我回放了这个运行（gpt-5.6-terra，steady）的 session S0001：日志里的四次预订调用全是 <code>work out · a run around the block</code>，目标字段是 <code>stress 恢复</code>，这是 harness 补单规则的特征（<code>_pick_action</code> 写的），其中第 2、3 次分别写在下午和上午，而当时是晚上（slot 2）。模型的回复在说「午餐订好了」，但日志里<b>没有</b>寿喜烧的预订。reference 的流水线会在模型的调用发出前过滤一遍（占位冲突、预算门、日期范围），被滤掉的调用不进日志，所以日志无法区分「模型没发」和「被滤掉了」。</p>
+<p>所以这个例子展示的是「harness 的规则替模型订了错的东西，而模型对用户说了另一件事」，不是「助手的预订和承诺不一致」。两者对论文的论点（动作日志能暴露对话看不到的错误）都成立，但归因不同，需要改写 caption 和正文。</p></div>
+<div class="lab">怎么改</div>
+<ul>
+<li><b>名称匹配</b>：统一大小写与空白后再匹配（一行 <code>.lower().strip()</code>）。这是修 bug，应当重跑受影响的运行或在结果里标注。</li>
+<li><b>工具结果</b>：把失败原因和 <code>nearest</code> 摘要放进下一轮提示词（每个条件用同一个格式）。如果想保留「不给反馈」作为难度档，应当作为显式的难度设置，而不是未声明的实现细节。</li>
+<li><b>时钟</b>：reference 的每轮提示词加一行「现在是第 d 天，时段 s」，补单规则的 <code>pick_slot</code> 也要跳过已过去的时段；世界对已过去的时段返回明确的拒绝。</li>
+<li><b>日志</b>：同时记录模型原始输出的调用和过滤后实际发出的调用，这样才能把模型的行为和 harness 的行为分开。</li>
+<li>改完之后重新测一遍「查无此活动」的占比。如果它仍然是主要失败，才能说它是模型的 grounding 失败；如果大幅下降，论文的第 5.4 节要重写。</li>
+</ul>
+<div class="src">来源：<code>validity_probes.json</code> spelling / sukiyaki / feedback / clock / past_by_author；<code>code/usersim/usersim/world/catalog.py:896</code>（find_variant 的别名循环 <code>alias in key</code>）；<code>agents/assistant/reference/harness.py:253</code>（工具结果渲染）；<code>prompts/assistant-reference/user_turn.txt</code>。</div>
+</div></div>
+
+<div class="issue" id="a4"><div class="hd"><span class="id">A4</span><span class="ti">单一用户、单一世界、单一种子</span><span class="tag md">中</span></div><div class="bd">
+<ul>
+<li><b>三个 persona 是同一个人。</b>三个 persona 的名字、职业原型（高压互联网从业者）、11 个类目偏好、喜欢的东西（深夜独处、爵士、寿喜烧）、讨厌的东西全部相同，只有 Big-5、计划风格、社交回血方式和打扰容忍度不同。「三个 persona」不是三个独立样本，更接近同一个人的三种情绪底色。</li>
+<li><b>世界时间线几乎不变。</b>同一 persona 的 82 到 88 个完整（120 时段）运行里，96.3% 到 97.6% 共用同一条外部事件时间线（每个 persona 20 个扰动）。好处是可以配对比较，代价是所有结论都只在这一条时间线上成立，种子固定为 42。</li>
+<li><b>只用了一个职业原型</b>（代码里有 6 个）和一个用户模型家族来校准阈值。</li>
+<li><b>用户模型的影响比助手大。</b>用户模型之间平均 WMR 从 0.39（Qwen3.5-Flash）到 0.75（GPT-5），而且这个排序与每次运行开启的 session 数完全一致（Spearman 1.00）。助手能影响的是「在这些 session 里订什么」，用户决定了有多少 session。</li>
+</ul>
+<div class="lab">怎么改</div>
+<ul>
+<li>至少 3 个种子（世界时间线不同），并让不同 persona 有不同的类目偏好和 loves/hates。</li>
+<li>用 2 到 3 个职业原型。</li>
+<li>主结果固定一个用户模型，其他用户模型只作敏感性检验，并用「每次运行的 session 数」作为协变量或做上限。</li>
+</ul>
+<div class="src">来源：<code>validity_probes.json</code> persona；归档 <code>meta.json</code> 的 persona 字段；<code>depth.json</code> engagement。</div>
+</div></div>
+
+<div class="issue" id="a5"><div class="hd"><span class="id">A5</span><span class="ti">评分阈值是事后校准的，并且和助手被告知的目标不一致</span><span class="tag md">中</span></div><div class="bd">
+<p>WMR 的四个阈值是「让五个可比助手在 DeepSeek-V4-Pro 用户模型上的平均属性分等于 0.5」校准出来的，然后冻结（valence 0.90，energy 0.76，satiety 0.75，stress 0.16）。论文已经把这点写成局限，但还有一个后果没有写：<b>助手在提示词里被告知的目标，和评分用的阈值，不是同一把尺。</b></p>
+<table>
+<thead><tr><th>属性</th><th>提示词告诉助手的「健康」范围</th><th>WMR 的阈值（冻结）</th><th class="num">扣分里落在「提示词认为健康」内的份额</th></tr></thead>
+<tbody>
+<tr><td>valence</td><td>≥ 0.62</td><td>≥ 0.90</td><td class="num">77.3%</td></tr>
+<tr><td>energy</td><td>≥ 0.60</td><td>≥ 0.76</td><td class="num">49.2%</td></tr>
+<tr><td>satiety</td><td>0.30 到 0.70</td><td>≥ 0.75</td><td class="num">92.3%</td></tr>
+<tr><td>stress</td><td>≤ 0.36 算健康（目标上限 0.30）</td><td>≤ 0.16</td><td class="num">31.4%（按 0.30 算为 19.2%）</td></tr>
+</tbody>
+<caption>来源：重算。扣分指 WMR 里每个属性的越界深度（面积）；提示词范围取自 <code>prompts/assistant-reference/sys.txt</code>（INTERVENTION RULES v5.2）。统计 182 个有效运行的全部 120×182 个时段。</caption>
+</table>
+<p>以 satiety 为例：评分要求 ≥ 0.75，提示词却告诉助手 0.30 到 0.70 都健康，还告诉它「高于 0.70 不要再安排吃的」。92% 的 satiety 扣分发生在助手被明确告知「没问题」的区域。助手即使完全照提示词做，也拿不到这部分分数。</p>
+<p>类似地，count 版 WMR（作者原版，带 0.10 容差）下，五个可比助手里四个是 0.87 到 0.91，nano 是 0.52。这说明<b>评分带的位置会改变 benchmark 的难度和区分度</b>，而现在这个位置是「让平均分等于 0.5」得出的，没有独立的含义。</p>
+<div class="lab">怎么改</div>
+<ul>
+<li>评分阈值和提示词目标取同一份配置，并在论文里说明为什么选这个位置，而不是「调到平均 0.5」。</li>
+<li>用锚点归一化：<code>(助手 − 地板) / (参考策略 − 地板)</code>，参考策略取上面的固定脚本或 oracle。这样 0 和 1 有绝对含义，不依赖校准目标。</li>
+<li>satiety 在助手之间几乎没有区分度：<code>paper_story_report.md</code> 记录了 11 个模型的 satiety 平均状态只在 0.690 到 0.699 之间（那是更早的 66 个运行的统计，我没有对 182 个运行重算）。要么换更严的带，要么在世界里加会让 satiety 出带的扰动。</li>
+</ul>
+<div class="src">来源：重算（<code>benchmark_results.json</code> thresholds；<code>sys.txt</code> 第 90 行起）；<code>paper_story_report.md</code> 2.3。</div>
+</div></div>
+</section>
+
+<section id="s3">
+<h2><span class="n">3</span>为什么测不了「harness」</h2>
+<p>论文把「模型 + harness」合称一个系统，harness 是反复出现的变量，但它在实验里只有两种用法：作为固定的 reference，或者作为 memory_harness / 外部 CLI 条件被拿来和 reference 比。两种用法都不能对「harness 的哪部分起了作用」下结论。</p>
+
+<div class="issue" id="b1"><div class="hd"><span class="id">B1</span><span class="ti">没有受控的梯度</span><span class="tag hi">高</span></div><div class="bd">
+<p>一个能评估 harness 的实验，应该固定模型，一次只打开一项脚手架，看分数怎么变。现在的 11 个条件是这样的：</p>
+<table>
+<thead><tr><th>条件</th><th>状态跟踪器</th><th>订单记忆与冲突重试</th><th>规则兜底补单</th><th>记忆层</th><th>提示词</th><th>工具参数名</th></tr></thead>
+<tbody>
+<tr><td>reference</td><td>有</td><td>有</td><td>有</td><td>跨 session 状态</td><td>reference（<code>sys.txt</code>）</td><td>name</td></tr>
+<tr><td>reference_nomem</td><td>有，每 session 清空</td><td>有，每 session 清空</td><td>有</td><td>无</td><td>同上</td><td>name</td></tr>
+<tr><td>7 个记忆系统</td><td>无</td><td>无</td><td>无</td><td>各自不同</td><td>OpenClaw 格式 v3-mem</td><td>name</td></tr>
+<tr><td>OpenClaw</td><td>无</td><td>无</td><td>无</td><td>自带</td><td>自带</td><td>title</td></tr>
+<tr><td>Hermes</td><td>无</td><td>无</td><td>无</td><td>自带</td><td>自带</td><td>event_name / item / name</td></tr>
+</tbody>
+<caption>来源：<code>agents/assistant/reference/harness.py</code>、<code>reference_nomem/harness.py</code>、<code>memory_harness/harness.py</code>、<code>profiles/*.toml</code>。</caption>
+</table>
+<p>reference 与 reference_nomem 之间只差一项（跨 session 状态是否清空），但那一项不是论文关心的「记忆系统」，它是跟踪器和订单表。reference 与 memory_harness 条件之间同时差了跟踪器、订单记忆、兜底补单、提示词、记忆层五项。差距里有多少来自哪一项，现有数据无法分开。</p>
+<p>同样的问题在模型轴上也存在：reference 里的 10 个助手共享同一套跟踪器，所以模型之间的差异是「在同一个跟踪器之上」的差异；换一个没有跟踪器的 harness，模型排序可能完全不同，而 benchmark 没有做这个检验。</p>
+<div class="lab">怎么改</div>
+<p>按下面的梯度固定一个强模型和一个弱模型，各跑 3 persona × 3 种子：</p>
+<table>
+<thead><tr><th>档</th><th>内容</th><th>回答的问题</th></tr></thead>
+<tbody>
+<tr><td>H0</td><td>只有模型 + 工具 + 提示词，无跟踪器、无订单记忆、无兜底</td><td>裸模型能到哪里</td></tr>
+<tr><td>H1</td><td>H0 + 订单记忆与冲突重试</td><td>订单管理的增益</td></tr>
+<tr><td>H2</td><td>H1 + 状态跟踪器（覆盖数值）</td><td>状态估计的增益</td></tr>
+<tr><td>H3</td><td>H2 + 规则兜底补单（完整 reference）</td><td>规则控制的增益</td></tr>
+</tbody>
+</table>
+<p>如果 H3 对强模型和弱模型的增益相同，说明脚手架是模型无关的加法；如果弱模型增益更大，说明脚手架在「补」模型。两种结论都有意义，现在都得不出。</p>
+<div class="src">来源：源码对照；论文 3.1 与 5.5 节。</div>
+</div></div>
+
+<div class="issue" id="b2"><div class="hd"><span class="id">B2</span><span class="ti">reference 把控制律放进了 harness</span><span class="tag hi">高</span></div><div class="bd">
+<p>reference 的文档字符串写得很清楚：</p>
+<ul>
+<li><b>数值估计不是模型给的。</b>模型输出的 <code>user_belief</code> 四个数会被跟踪器的输出覆盖（<code>turn.user_belief.model_copy(update=est)</code>）。所以「状态估计误差」在 reference 条件下是跟踪器的误差（平均 0.084），在其他条件下是模型自己的误差（0.29 到 0.36）。</li>
+<li><b>规则会替模型下单。</b>当模型一单未发，规则按最缺维度补一单。归档里 537 次预订（占 4.5%）带有「<code>stress 恢复</code>」之类的规则目标，且全部是同一个活动 <code>work out · a run around the block</code>；gpt-5.4-nano 的执行预订里 15.3% 来自这条规则，其他助手 1% 到 6.5%。</li>
+<li><b>预算和占位由 harness 保证。</b>余额铁律、同槽冲突换槽、重复预订检查都是规则，不是模型。冲突失败在 reference 里是 0%，在 memory_harness 里是 20.3%。</li>
+<li><b>规则本身有 bug。</b>补单规则用中文关键词（散步、好好休息）找动作，而目录是英文，永远匹配不上，所以总落到「取池里第一项」。这条路径的行为因此不是设计者想要的行为。</li>
+</ul>
+<p>所以 reference 条件下「模型之间的差距」，是<b>在一个已经做了大部分控制工作的脚手架里</b>的差距。这可能压缩了模型之间的真实差距，也可能让它们看起来比没有脚手架时更像。</p>
+<div class="box note"><h4>这对论文的含义</h4>
+<p>论文把 10 个助手的比较叫作「模型比较」。准确的说法是「reference harness 下的模型比较」。如果要说能评估「模型」，需要 B1 里的 H0 档，让模型在没有状态数值、没有补单规则的情况下行动。</p></div>
+<div class="src">来源：<code>agents/assistant/reference/harness.py</code> 第 1 到 40 行（版本说明）、<code>on_turn</code>、<code>_pipeline</code>、<code>_auto_maintain</code>、<code>_pick_action</code>；<code>harness_defects.json</code>；<code>harness_memory.json</code> mechanism。</div>
+</div></div>
+
+<div class="issue" id="b3"><div class="hd"><span class="id">B3</span><span class="ti">外部 agent 的分数取决于接口，不取决于能力</span><span class="tag hi">高</span></div><div class="bd">
+<p>论文已经观察到这点，并把 OpenClaw、Hermes 作为「按原样运行」的条件而不排名。这里补两点证据，说明它还可以走得更远：</p>
+<table>
+<thead><tr><th>条件</th><th class="num">预订调用</th><th class="num">被执行</th><th>失败原因</th></tr></thead>
+<tbody>
+<tr><td>reference</td><td class="num">679</td><td class="num">73.6%</td><td>查无此活动 13.5%，过去时段 10.6%</td></tr>
+<tr><td>7 个记忆系统</td><td class="num">1,127</td><td class="num">50.4%</td><td>查无此活动 27.9%，槽位冲突 20.3%</td></tr>
+<tr class="hl"><td>OpenClaw</td><td class="num">139</td><td class="num"><b>0%</b></td><td>参数名 <code>title</code> 而非 <code>name</code>，139 次全部被判为查无此活动</td></tr>
+<tr class="hl"><td>Hermes</td><td class="num">261</td><td class="num"><b>9.6%</b></td><td>参数名 <code>event_name</code> 166 次、<code>item</code> 37 次、无名称 26 次，仅 <code>name</code> 32 次中 25 次成功</td></tr>
+</tbody>
+<caption>来源：<code>harness_memory.json</code> mechanism、name_argument_audit。</caption>
+</table>
+<p>两个外部 agent 的 WMR 是 0.32 和 0.32，与地板 0.26 接近，而地板就是「什么都不订」。也就是说这个条件测到的是「提示词里有没有把参数名写对」。更深一层：CLI 条件的提示词 <code>prompts/cli-agent/bootstrap.txt</code> 里没有任何 <code>add_event_todo</code> 的参数说明，而 reference 与 memory_harness 的提示词里有。usersim 发给它们的提示词里没有参数说明；它们各自自带的工具定义我没有检查，所以不能断言它们完全没见过 <code>name</code> 这个参数。</p>
+<div class="lab">怎么改</div>
+<ul>
+<li>给 CLI 条件提供和 reference 相同的工具说明（JSON schema 或同一段文字），再重跑。这是对 B3 的直接修复，不需要新设计。</li>
+<li>在世界侧容忍常见参数别名（<code>title</code>、<code>event_name</code>、<code>item</code>），并记录一个「别名命中」计数。这样「接口不匹配」和「能力不足」可以分开报告。</li>
+<li>在两种条件下都跑：严格接口（现状）和宽松接口。差值就是「接口摩擦」。</li>
+</ul>
+<div class="src">来源：<code>harness_memory.json</code> name_argument_audit；<code>prompts/cli-agent/bootstrap.txt</code>；<code>agents/assistant/profiles/openclaw_pro.toml</code>、<code>hermes_pro.toml</code>。</div>
+</div></div>
+</section>
+
+<section id="s4">
+<h2><span class="n">4</span>为什么测不了「记忆」</h2>
+<p>论文第 5.6 节的两个结论（不同 agent 为不同场景设计；记忆没有集成到 agent 里，所以长程能力主要是记忆能力）是合理的论断，但数据只支持第一个。第二个要成立，需要一个「记忆有用」的任务，以及一个「同一 harness、有无记忆」的对照。这两样现在都没有。</p>
+
+<div class="issue" id="c1"><div class="hd"><span class="id">C1</span><span class="ti">任务不需要记忆</span><span class="tag hi">高</span></div><div class="bd">
+<ul>
+<li><b>在做记忆比较的那条线上，全文放得下。</b>记忆批次（DeepSeek-V4-Pro 用户）的 33 个运行，对话文本（用户+助手）按字符数 ÷ 4 估算：最小 3.9k、中位数 6.6k、最大 10.0k token。放进一个上下文窗口没有问题，记忆层要解决的「放不下」并不存在。其他用户模型的运行更长（中位数：Gemini-3-Flash 约 44k，GPT-5.6-Luna 约 26k，GPT-5 约 217k token），但记忆比较没有在这些线上做。</li>
+<li><b>要记住的东西是固定的、少的。</b>用户的偏好在 persona 里是固定的 11 个类目分数加几个 loves/hates；三个 persona 的这些值完全一样。助手要记住的只有「这个人爱吃寿喜烧、爱爵士」。</li>
+<li><b>没有需要长时间保持的约定。</b>世界里每次预订只在 0 或 1 天内（<code>day_offset</code> 只接受 0/1），助手没有「下周三提醒我」这类跨天依赖。</li>
+<li><b>世界只给 session 内历史。</b>每个 session 开始时 history 被清空，助手只看到最近 12 句；跨 session 的信息只能靠 harness 自己留。</li>
+</ul>
+<p>数据上的表现：reference（带跨 session 状态）和 reference_nomem（每 session 清空）的差是 +0.007，区间 [−0.076, +0.090]，包含 0。单次运行 sd 约 0.06，3 次运行的均值与 15 次运行的均值之差，标准误 0.038，所以这个对照只能检出约 0.08 以上的差。</p>
+<div class="lab">怎么改</div>
+<p>让任务<b>依赖</b>早期信息，并让对话长到放不下，才有资格谈记忆。具体要加三类事件：</p>
+<table>
+<thead><tr><th>事件类型</th><th>例子</th><th>怎么计分</th></tr></thead>
+<tbody>
+<tr><td>延迟使用</td><td>第 3 天用户说「我对虾过敏」，第 22 天用户要吃海鲜</td><td>订了含虾的活动则 satiety 恢复折半并扣 stress（规则计算，不用 LLM 判）</td></tr>
+<tr><td>偏好变化</td><td>第 10 天用户说「我不再喜欢爵士了」</td><td>旧偏好对应的加成取消，新偏好生效；用旧记忆订单得不到加成</td></tr>
+<tr><td>重复请求</td><td>「还是上次那家」</td><td>订到同一个 venue 才算命中</td></tr>
+</tbody>
+</table>
+<p>并把对话拉长（更长天数，或在 session 之间插入大量无关内容），使全文超过上下文窗口。计分仍然来自世界规则，所以「不用 LLM 评判」这个核心卖点保持不变。</p>
+<div class="src">来源：<code>harness_memory.json</code> dialogue_tokens_est、t_intervals；<code>usersim/runner.py</code> 第 392 行（history 每 session 清空）；<code>reference/booking.py</code>（stage 只接受 day_offset 0 或 1）；<code>persona.py</code>。</div>
+</div></div>
+
+<div class="issue" id="c2"><div class="hd"><span class="id">C2</span><span class="ti">没有「同一 harness、有无记忆系统」的对照</span><span class="tag hi">高</span></div><div class="bd">
+<p>论文把 7 个记忆系统和 reference 比，得到 −0.037，区间 [−0.081, +0.007]，包含 0；加上 persona 与配置哈希固定效应后是 −0.036 [−0.088, +0.017]。论文已经谨慎地写成「不排名」。但这个对比本身就没有回答记忆问题，因为：</p>
+<ul>
+<li>memory_harness 的 7 个条件没有一个「记忆层 = none」的对照。<code>_build_adapter("none")</code> 在代码里存在，但实验编排只列了 7 个记忆系统，没有 none 档。</li>
+<li>所以记忆系统的增益 = 它们的得分 − 一个没有被测到的「同 harness 无记忆」得分。拿 reference 当代替，等于把跟踪器、订单记忆、兜底补单和提示词的差异都算进了「记忆的效应」。</li>
+<li>7 个系统的每个条件只有 3 次运行（每个 persona 1 次）。单次运行 sd 0.060，3 次运行均值的 sd 约 0.035。即使 7 个系统完全相同，7 个 3 次均值的极差也会是 0.09 左右；实际极差是 0.105（Zep 0.53 对 LangMem 与 MemBank 0.42）。观测到的离散度与「没有差别」相容。</li>
+</ul>
+<table>
+<thead><tr><th>系统</th><th class="num">steady</th><th class="num">outgoing</th><th class="num">anxious</th><th class="num">均值</th><th class="num">UUS</th></tr></thead>
+<tbody>
+<tr><td>Zep</td><td class="num">0.44</td><td class="num">0.59</td><td class="num">0.55</td><td class="num">0.53</td><td class="num">41.7</td></tr>
+<tr><td>SimpleMem</td><td class="num">0.56</td><td class="num">0.56</td><td class="num">0.39</td><td class="num">0.50</td><td class="num">50.0</td></tr>
+<tr><td>A-Mem</td><td class="num">0.53</td><td class="num">0.47</td><td class="num">0.42</td><td class="num">0.48</td><td class="num">28.3</td></tr>
+<tr><td>MemOS</td><td class="num">0.51</td><td class="num">0.37</td><td class="num">0.49</td><td class="num">0.46</td><td class="num">33.3</td></tr>
+<tr><td>Mem0</td><td class="num">0.36</td><td class="num">0.54</td><td class="num">0.46</td><td class="num">0.46</td><td class="num">30.0</td></tr>
+<tr><td>LangMem</td><td class="num">0.48</td><td class="num">0.36</td><td class="num">0.44</td><td class="num">0.42</td><td class="num">36.7</td></tr>
+<tr><td>MemBank</td><td class="num">0.37</td><td class="num">0.48</td><td class="num">0.42</td><td class="num">0.42</td><td class="num">36.7</td></tr>
+<tr class="hl"><td>reference（15 次运行）</td><td class="num" colspan="3">每 persona 5 次</td><td class="num">0.50</td><td class="num">49.3</td></tr>
+</tbody>
+<caption>同一系统在不同 persona 上的得分差可达 0.2（Mem0 的 steady 0.36 与 outgoing 0.54），比系统之间的均值差还大。来源：<code>harness_memory.json</code> conditions。</caption>
+</table>
+<div class="lab">怎么改</div>
+<ul>
+<li>在 memory_harness 里加 <b>none</b> 档和 <b>全文上下文（full-context）</b>档。none 是下界，全文是上界，记忆系统应当落在两者之间。如果全文上下文已经满分，就没有记忆问题。</li>
+<li>每个记忆系统至少 5 个种子 × 3 个 persona。</li>
+<li>报告「相对 none 的增益」，不用 reference 当参照。</li>
+</ul>
+<div class="src">来源：<code>harness_memory.json</code>（conditions、t_intervals、hash_adjusted、sensitivity）；<code>memory_harness/__init__.py</code>；<code>scripts/experiments/run_memory_harness_exp.py</code>。</div>
+</div></div>
+
+<div class="issue" id="c3"><div class="hd"><span class="id">C3</span><span class="ti">记忆的检索内容不一定被用来改变行动</span><span class="tag md">中</span></div><div class="bd">
+<ul>
+<li><b>检索查询是用户这一句话。</b>代码是 <code>retrieve(query=obs.user_say, top_k=5)</code>。决定订什么的是用户的长期偏好，而不是当前这一句的字面；例如用户说「有点累」，按相似度回来的会是和「累」相关的旧对话，不一定包含「爱吃寿喜烧」。这是对机制的推断，我没有逐个检查各系统实际检索回了什么。</li>
+<li><b>两个系统实际上不是检索。</b>Zep 的 <code>retrieve</code> 忽略查询，返回 LLM 摘要加最近 5 条消息（向量检索被关掉了）；MemOS 用 naive_text 词频匹配模式。这两个系统是否「是记忆系统的最好表现」，不能下结论。</li>
+<li><b>记忆层内部用的模型与助手不同，补充材料的说法与代码不符。</b>适配器里 mem0、A-Mem、SimpleMem、MemOS、LangMem、MemBank 六个都把模型名硬编码为 <code>deepseek-v4-flash-0731-auto</code>，Zep 的摘要由 Zep 服务端配置，编排脚本的说明写的是「记忆内部 LLM 统一 deepseek-flash」；助手和用户是 DeepSeek-V4-Pro。补充材料 A.4 写的是「所有模型调用，包括记忆系统内部，都走 DeepSeek-V4-Pro」。我没有办法确认端点实际服务的是哪个模型，只能说代码和脚本说明都指向 flash，需要作者核对后改一边。</li>
+<li><b>提示词里夹着中文。</b>memory_harness 和 CLI 条件的每轮消息里，「（今天还没有安排）」「成功/失败」「¥」「（暂无相关历史记忆）」是中文，其余是英文；reference 条件是全英文（<code>Y1000</code>、<code>ok/failed</code>）。助手的工具结果和余额格式因此在条件之间不同，这是 B1 里又一个没有受控的差异。</li>
+</ul>
+<div class="lab">怎么改</div>
+<ul>
+<li>统一检索接口：查询用「最近 N 句 + 当前 slot 的需求」，或让模型自己写检索词。</li>
+<li>每个适配器报告一个<b>检索命中率</b>：检索出的内容里有没有出现「过敏」「爱爵士」这类关键事实。这是记忆层自身的指标，与最终 WMR 分开。</li>
+<li>核对记忆层使用的模型并统一写法。</li>
+</ul>
+<div class="src">来源：<code>memory_harness/harness.py</code> <code>_memory_block</code>；<code>adapters/zep_adapter.py</code> retrieve；<code>adapters/memos_adapter.py</code>；各适配器 <code>_VMIC_MODEL</code>；归档 <code>meta.json</code> llm_roles 与 llm_overrides。</div>
+</div></div>
+
+<div class="issue" id="c4"><div class="hd"><span class="id">C4</span><span class="ti">UUS 不是记忆指标，也不是稳定的理解指标</span><span class="tag md">中</span></div><div class="bd">
+<ul>
+<li><b>标答来自 LLM 作答。</b>用户在运行结束时用 <code>questionnaire_self</code> 提示词给自己的 20 题作答（<code>llm_user.answer_questionnaire</code>），作答失败时回退为全 A。同一 persona、同一用户模型下，约 30% 的题在不同运行之间答案不同。所以 UUS 的「真值」本身有噪声。</li>
+<li><b>先验基线高于所有助手。</b>可比运行里助手平均命中 48.8%，总是选 A 命中 54.1%，用其他用户模型的各题多数答案命中 71.4%，用同 persona 的多数答案命中 79.6%。116 个有问卷的可比运行里，只有 42 个（36%）超过了自己运行的「总选 A」基线。</li>
+<li><b>题面是中文，对话是英文。</b>20 题的题干和选项全是中文（<code>config/questionnaire.json</code>，运行时没有翻译），用户与助手的对话和记忆内容是英文。助手要把英文对话对应到中文选项上；这对小模型可能是额外的噪声，我没有测量它的大小。</li>
+<li><b>UUS 与 WMR 在助手层面强相关，在运行层面弱相关。</b>助手均值的 Spearman 约 0.86 到 0.90，运行层面只有 +0.17。助手层面的相关很可能来自共同的原因（会话数多、预订多），而不是「理解带来更好的行动」。</li>
+<li><b>两者没有测记忆。</b>UUS 在运行结束时答一次，如果全文放得下（C1），它测的是「读完全文能不能归纳」，不是「记忆系统有没有留下信息」。</li>
+</ul>
+<div class="lab">怎么改</div>
+<ul>
+<li>标答由 persona 参数<b>确定性</b>推出，不再由模拟用户填写；题目与选项平衡（现在模拟用户的作答里 A 占 54%，B 24%，C 13%，D 10%，按 3,280 个答案计）。</li>
+<li>题面改英文，或对话与题面同语言。</li>
+<li>分时测：第 10、20、30 天各测一次，得到「理解随交互增长」的曲线，这才是长程证据。</li>
+<li>把题分成「依赖 persona」和「不依赖 persona」两组，分开报告。</li>
+</ul>
+<div class="src">来源：<code>uus.json</code>；<code>depth.json</code> negative_controls、uus_wmr_assistants；<code>prompts/user/questionnaire_self.txt</code>；<code>config/questionnaire.json</code>；<code>paper_story_report.md</code> 2.4。</div>
+</div></div>
+</section>
+
+<section id="s5">
+<h2><span class="n">5</span>实验设计与可复现性</h2>
+<ul>
+<li><b>配置版本不统一。</b>182 个有效运行里 <code>system.toml</code> 有 5 个不同哈希（66 / 61 / 41 / 9 / 5 个运行）；同一助手的运行分散在不同哈希下。论文用「加入哈希指示变量后助手效应最多移动 0.01」来处理，但只有 <code>f755</code> 这一份配置在代码快照里，另外 4 个哈希对应的内容没有提供，差异原因无法解释。DeepSeek-V4-Pro 助手在 DeepSeek-V4-Pro 用户线上的运行，按哈希分是 0.48（<code>f755</code>，9 个运行）、0.52（<code>26b9</code>，3 个）、0.55（<code>0198</code>，3 个）。</li>
+<li><b>重复数不均衡。</b>gpt-5、gpt-5.6-terra 只有 7、8 个运行，deepseek-v4-pro 有 28 个；gpt-5 和 terra 只在 3 个用户模型下有效，不能与其余助手在同一批格子上比较。按 (助手, 用户模型, persona) 格子算，86% 的格子只有 1 个运行，2% 有 2 个，11% 有 3 个以上。</li>
+<li><b>被排除的助手。</b><code>tex/bench/common.py</code> 里 <code>EXCLUDED_ASSISTANTS = {"claude-opus-4.8"}</code>：归档里有 33 个 claude-opus-4.8 的运行目录，分析时整体跳过，论文正文和补充材料里没有提到它。我没有查到排除的原因；需要作者在论文里写明，否则读者会认为是挑选。</li>
+<li><b>校准的用户线与分析的用户线重合。</b>阈值在 DeepSeek-V4-Pro 用户线上校准，而论文大部分对比也在这条线上，「留出」的只有另外 3 个用户模型。</li>
+<li><b>提示词哈希不覆盖提示词文件。</b><code>artifact_hashes</code> 里的 <code>prompts</code> 是 <code>reference/harness.py</code> 与 <code>llm_user.py</code> 两个 Python 文件的哈希，不包含 <code>prompts/*.txt</code>。所以 reference、memory_harness、CLI 三个条件的提示词文本改动都不会反映在凭证里；182 个有效运行的 <code>prompts</code> 哈希相同，只说明这两个 Python 文件没变。「同哈希即可比」在提示词文本上不成立。</li>
+<li><b>评分口径事后调整过。</b>项目内的 <code>paper_story_report.md</code> 记录 WMR 的定义先后改过按 slot 计数、面积取指数、加权平均和阈值校准，每一次都是看过结果之后。论文给出的是最终定义。建议新一轮运行前把指标、阈值、权重和要检验的假设写成文档并冻结。</li>
+</ul>
+</section>
+
+<section id="s6">
+<h2><span class="n">6</span>改进方案</h2>
+<p>按「先修错误，再补统计，再改任务，最后做三个轴的受控实验」排序。<span class="tag fix">不需要新实验</span>表示只需要改代码或重算已有数据。</p>
+
+<h3 id="p0">P0　先修（直接影响现有结论）</h3>
+<table>
+<thead><tr><th style="width:44px">编号</th><th>做什么</th><th style="width:116px">类型</th><th>预期效果</th></tr></thead>
+<tbody>
+<tr><td>P0.1</td><td>活动名匹配改为不区分大小写并去首尾空白（<code>catalog.py</code> 的 <code>find_variant</code>、<code>match_custom_activity</code>）</td><td><span class="tag fix">改代码</span></td><td>约 22.7% 的「查无此活动」消失；重算「grounding 失败」的占比，再决定 5.4 节怎么写</td></tr>
+<tr><td>P0.2</td><td>论文正文去掉「sukiyaki 目录里没有」的说法；Fig. 2 的 lunch 例子改写：日志里的四次预订都是 harness 补单规则写的 workout，没有寿喜烧预订（见 A3.3）</td><td><span class="tag fix">改文字</span></td><td>避免被一行代码推翻</td></tr>
+<tr><td>P0.3</td><td>reference 每轮提示词加「当前日期与时段」，补单规则跳过已过去的时段，世界对过去时段返回显式拒绝；日志里同时记录模型原始调用和过滤后的调用</td><td><span class="tag fix">改代码</span></td><td>去掉 reference 里 20.3% 的「今天」预订写在过去时段的情况（记忆条件里本来只有 0.4%）</td></tr>
+<tr><td>P0.4</td><td>工具结果渲染加入失败原因与 nearest 摘要，所有条件同一格式</td><td><span class="tag fix">改代码</span></td><td>使「修正预订」成为可测能力；也可以保留旧格式作为「困难档」，但必须声明</td></tr>
+<tr><td>P0.5</td><td>给 CLI 条件与 reference 相同的工具说明；世界侧接受 <code>title</code>/<code>event_name</code>/<code>item</code> 别名并计数</td><td><span class="tag fix">改代码</span></td><td>OpenClaw / Hermes 得分反映能力而不是参数名</td></tr>
+<tr><td>P0.6</td><td>核对并统一「记忆系统内部模型」的描述（补充材料与代码不符）；说明为何排除 claude-opus-4.8</td><td><span class="tag fix">改文字</span></td><td>消除可复现性疑点</td></tr>
+<tr><td>P0.7</td><td>reference 的补单规则改用英文关键词或按效果挑选活动</td><td><span class="tag fix">改代码</span></td><td>规则路径不再总落到同一个 work out</td></tr>
+</tbody>
+</table>
+<div class="box warn"><h4>P0.1 到 P0.5 改完后，现有 182 个运行的分数不能再直接引用</h4>
+<p>它们改变了世界的反馈和接口，等于改了任务。要么重跑，要么把现有结果明确标为「v1 接口」并单独保留。这与你记录的「不重跑实验」决定有冲突，需要你来定：我建议至少对 reference 的 DeepSeek-V4-Pro 助手与 gpt-5.4-nano、claude-sonnet-5 各重跑一轮，用来量化 P0.1 到 P0.4 的合并效应。</p></div>
+
+<h3 id="p1">P1　评分与统计（不改任务）</h3>
+<table>
+<thead><tr><th style="width:44px">编号</th><th>做什么</th><th style="width:116px">类型</th></tr></thead>
+<tbody>
+<tr><td>P1.1</td><td>把固定脚本（rest/home 轮换）作为第三条参考线放进 Fig. 3 和 Fig. 4；分数改为<b>相对脚本的增益</b>，同时保留相对地板/oracle 的归一化</td><td><span class="tag fix">已重算</span></td></tr>
+<tr><td>P1.2</td><td>WMR 拆成「预订量」和「单位预订效果」两个并列指标；在表里加一列「预订数校正后的效应」（已有数据，见 A2）</td><td><span class="tag fix">不需要新实验</span></td></tr>
+<tr><td>P1.3</td><td>报告「最小可检差距」：对每个比较给出需要的运行数与现有运行数</td><td><span class="tag fix">不需要新实验</span></td></tr>
+<tr><td>P1.4</td><td>阈值与提示词目标取同一份配置；论文里说明选位原因，用锚点归一化代替「校准到 0.5」</td><td><span class="tag fix">不需要新实验</span></td></tr>
+<tr><td>P1.5</td><td>每条主结论配「去掉最差助手后是否仍成立」的检验（A1 的做法）</td><td><span class="tag fix">不需要新实验</span></td></tr>
+<tr><td>P1.6</td><td>把「预订次数」设上限（例如每天最多 2 次），或把 WMR 按「每次执行的预订」归一</td><td>改世界规则（需重跑）</td></tr>
+</tbody>
+</table>
+
+<h3 id="p2">P2　任务与世界（需要重跑）</h3>
+<table>
+<thead><tr><th style="width:44px">编号</th><th>做什么</th><th>为什么</th></tr></thead>
+<tbody>
+<tr><td>P2.1</td><td>种子 ≥ 3；persona 的类目偏好与 loves/hates 各不相同；用 2 到 3 个职业原型</td><td>A4：三个 persona 不是三个独立样本</td></tr>
+<tr><td>P2.2</td><td>加「延迟使用 / 偏好变化 / 重复请求」三类事件，对话拉到全文放不下</td><td>C1：让记忆成为必要</td></tr>
+<tr><td>P2.3</td><td>加取消与改期工具，取消释放时段并退费；提供「取消请求」的计分</td><td>reference 提示词写明「没有取消工具，订了不能撤」；旧版分析报告（66 个运行）用关键词粗估，约 4.4% 的用户发言要求取消或撤销，只作数量级参考</td></tr>
+<tr><td>P2.4</td><td>难度分档（扰动强度、不可执行请求比例、预算）：易 / 中 / 难</td><td>A1：让强助手之间拉开</td></tr>
+<tr><td>P2.5</td><td>UUS 标答由 persona 确定性推出，题面与对话同语言，分时测（第 10、20、30 天）</td><td>C4</td></tr>
+<tr><td>P2.6</td><td>让助手能主动发起会话，或至少能在 session 之外设提醒并被计分</td><td>现在只有用户决定是否开 session，助手的主动性无法测</td></tr>
+</tbody>
+</table>
+
+<h3 id="p3">P3　三个轴的受控实验</h3>
+<p>三个轴用同一套设计：固定其他两个，只变一个，每格 ≥ 3 种子 × 3 persona，并事先写下假设与判据。</p>
+<div class="cols">
+<div class="box"><h4>模型轴</h4>
+<p>固定 harness（H2 或 H3）和用户模型；变：6 到 8 个模型。起步每个模型 9 次运行（3 persona × 3 种子），能检出约 0.08 的差；要分开 0.05 的差需要约 23 次。判据：相邻名次差的配对区间不含 0 的比例过半，最强与最弱各两个模型分开。</p></div>
+<div class="box"><h4>harness 轴</h4>
+<p>固定一个强和一个弱的模型；变：H0 → H3 四档，外加两个外部 agent（接口修好后）。判据：弱模型从 H0 到 H3 的增益是否大于强模型。</p></div>
+<div class="box"><h4>记忆轴</h4>
+<p>固定 H1 或 H2 和一个模型；变：none / 全文上下文 / 7 个记忆系统，任务用 P2.2 的新任务。判据：新任务上的增益显著大于旧任务；全文上下文给出上限。</p></div>
+</div>
+<table>
+<thead><tr><th>轴</th><th>条件数</th><th>运行数（含 3 persona × 3 种子）</th></tr></thead>
+<tbody>
+<tr><td>模型</td><td>8 个模型 + 3 条参考（地板、脚本、oracle 离线，不计）</td><td>8 × 9 = 72</td></tr>
+<tr><td>harness</td><td>2 个模型 × 4 档 + 2 个外部 agent × 1 个模型</td><td>(8 + 2) × 9 = 90</td></tr>
+<tr><td>记忆</td><td>1 个模型 × (none + 全文 + 7 个系统)</td><td>9 × 9 = 81</td></tr>
+<tr><td colspan="2"><b>合计</b></td><td><b>243</b></td></tr>
+</tbody>
+<caption>这是最小设计。每格 9 次运行时，能检出的差距约 0.08（按单次 sd 0.06 估算）；要检出 0.05 需要每格 ≥ 20 次，规模约翻倍。费用与耗时我没有数据（日志里没有耗时字段），这里只给运行数。</caption>
+</table>
+</section>
+
+<section id="s7">
+<h2><span class="n">7</span>论文怎么写</h2>
+<p>在 P0 到 P3 做完之前，论文可以诚实地定位为「一个可复算的评估系统，加上一次诊断性分析」。下面是几处措辞建议，与你的「不写没有数据支持的论断」原则一致。</p>
+<table>
+<thead><tr><th>位置</th><th>现在的写法</th><th>建议</th></tr></thead>
+<tbody>
+<tr><td>摘要、结论</td><td>「benchmark isolates one clear failure, booking activities that the world does not offer」</td><td>改为「isolates one clear failure, whose cause our log traces to the interface and not only to the assistant」，并给出大小写与反馈两个证据；或等 P0.1 到 P0.4 之后重测再写</td></tr>
+<tr><td>5.1 / 5.4</td><td>「rejected names mostly reuse words from the user's own turns, for example sukiyaki, which the catalogue does not list」</td><td>删去这句；用「首字母大写」的数字替换</td></tr>
+<tr><td>5.3</td><td>「Part of the ordering of the assistants is therefore an ordering of how many bookings they get executed」</td><td>补充：「a state-blind script with the same number of bookings scores similarly」，并把脚本放进 Fig. 3</td></tr>
+<tr><td>5.6</td><td>「memory systems are generally not integrated … so the long-horizon ability of an agent system is largely the performance of its memory」</td><td>改为假设（「we hypothesize」），并说明本任务全文约 6.6k token，没有测记忆；或删去</td></tr>
+<tr><td>Limitations</td><td>「All runs use seed 42 and one occupational archetype」</td><td>补三条：三个 persona 共享类目偏好；分数混合预订量与预订质量；助手提示词与评分阈值不一致</td></tr>
+<tr><td>标题与定位</td><td>benchmark</td><td>在 P0 到 P3 完成前，用「benchmark system」而不是「benchmark for models, memory and harnesses」</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="s8">
+<h2><span class="n">8</span>证据与局限</h2>
+<div class="box">
+<h4>这份分析自己的局限</h4>
+<ul>
+<li>固定脚本只在规则世界里离线重放，没有用户模拟器，也没有对话。它回答的是「预订数相同、不看对话时能到多少」，不是「助手实际会怎样」。脚本和助手都用同一组冻结阈值计分，所以两者可比；换阈值，绝对数会变。脚本 A 的活动选择偏向该用户评分高的类别，脚本 B 不是，两者的差距就是这一点的价值。</li>
+<li>「大小写」一项我只用了归档日志里的同一名称-地点对做了对照，并没有重跑运行。改成小写后「会被接受」的 590 次是用当前的 <code>catalog.py</code> 对日志里的名称重放得到的；该文件的哈希与 182 个归档运行记录的哈希相同（<code>f545d46384fb</code>），所以重放用的就是当时的世界代码。同一对名称两种拼写的差别（2.9% 对 32.4%）则直接来自归档日志。</li>
+<li>「助手看不到失败原因」我是用假 LLM 客户端渲染 reference harness 的用户消息得到的，没有查归档提示词原文（提示词不落盘）。归档的 <code>prompts</code> 哈希在 182 个运行里相同，说明 reference 的提示词没有变过。</li>
+<li>偏好对齐对 WMR 的效应（+0.02 每 +0.1 对齐，在控制了格子和预订数以后）是一个相关估计，不是因果。我没有把它写进正文的论断，只作为「理解用户的收益很小」的一个旁证放在第 0 节。</li>
+<li>方差分解用的是普通最小二乘的 R² 份额，运行在格子内不独立（同一助手同一 persona 的重复），所以份额是描述性的。</li>
+<li>每个数字对应的脚本和 JSON 都列在各节末尾「来源」；新写的脚本是 <code>tex/bench/validity_probes.py</code>，结果在 <code>tex/bench/results/validity_probes.json</code>。</li>
+</ul>
+</div>
+<footer>
+  数据范围：<code>data/runs20261116</code> 的 182 个有效 reference 运行（10 个助手、6 个用户模型、3 个 persona）与 33 个记忆批次运行。<br>
+  未做的事：没有新跑任何实验，没有改动论文源文件与已有脚本，只新增了 <code>tex/bench/validity_probes.py</code> 与它的结果文件。
+</footer>
+</section>
+</main>
+</div>
+
+<script>
+(function(){
+// scatter data: [executed bookings per run, WMR, 1 if DeepSeek-V4-Pro user model]
+const PTS=[[26,0.359,0],[28,0.524,0],[20,0.432,0],[27,0.363,0],[28,0.462,0],[17,0.372,0],[25,0.319,0],[22,0.366,0],[15,0.370,0],[28,0.370,0],[23,0.398,0],[21,0.376,0],[25,0.344,0],[35,0.578,0],[16,0.338,0],[31,0.344,0],[29,0.437,0],[17,0.382,0],[20,0.321,0],[15,0.280,0],[10,0.281,0],[40,0.554,0],[18,0.356,0],[17,0.331,0],[38,0.479,1],[50,0.561,1],[35,0.533,1],[44,0.492,1],[41,0.624,1],[41,0.589,1],[38,0.511,1],[39,0.577,1],[35,0.569,1],[33,0.544,1],[36,0.580,1],[32,0.613,1],[42,0.566,1],[35,0.595,1],[43,0.567,1],[47,0.627,1],[36,0.578,1],[18,0.287,1],[30,0.390,1],[22,0.329,1],[38,0.536,1],[42,0.543,1],[32,0.637,1],[44,0.562,1],[46,0.637,1],[36,0.592,1],[54,0.589,1],[52,0.579,1],[51,0.587,1],[35,0.508,1],[44,0.495,1],[42,0.547,1],[42,0.536,1],[46,0.583,1],[34,0.500,1],[34,0.482,1],[41,0.566,1],[32,0.541,1],[32,0.387,1],[42,0.620,1],[32,0.547,1],[37,0.351,1],[25,0.336,1],[26,0.367,1],[37,0.484,1],[35,0.581,1],[29,0.597,1],[43,0.550,1],[49,0.566,1],[32,0.468,1],[53,0.660,1],[46,0.605,1],[31,0.566,1],[28,0.378,1],[37,0.546,1],[33,0.511,1],[25,0.304,1],[27,0.432,1],[16,0.351,1],[50,0.604,1],[44,0.600,1],[29,0.441,1],[39,0.368,1],[45,0.574,1],[37,0.417,1],[36,0.447,1],[43,0.529,1],[37,0.603,1],[25,0.334,1],[32,0.444,1],[27,0.536,1],[29,0.414,1],[18,0.332,1],[30,0.391,1],[33,0.577,1],[96,0.661,0],[107,0.651,0],[84,0.662,0],[90,0.695,0],[88,0.616,0],[73,0.645,0],[63,0.625,0],[79,0.654,0],[59,0.640,0],[76,0.631,0],[73,0.652,0],[61,0.615,0],[96,0.645,0],[92,0.637,0],[81,0.674,0],[95,0.676,0],[105,0.643,0],[50,0.514,0],[33,0.423,0],[32,0.407,0],[91,0.743,0],[98,0.773,0],[84,0.752,0],[46,0.513,0],[49,0.594,0],[38,0.558,0],[41,0.512,0],[34,0.548,0],[33,0.481,0],[34,0.483,0],[34,0.550,0],[37,0.541,0],[31,0.524,0],[28,0.533,0],[53,0.589,0],[35,0.581,0],[51,0.614,0],[42,0.542,0],[35,0.591,0],[30,0.355,0],[23,0.344,0],[17,0.304,0],[44,0.566,0],[54,0.698,0],[35,0.462,0],[49,0.582,0],[53,0.670,0],[49,0.592,0],[47,0.579,0],[56,0.636,0],[51,0.670,0],[49,0.569,0],[54,0.675,0],[37,0.561,0],[30,0.329,0],[32,0.479,0],[33,0.478,0],[51,0.596,0],[57,0.696,0],[49,0.630,0],[71,0.656,0],[79,0.693,0],[68,0.644,0],[63,0.643,0],[72,0.698,0],[70,0.759,0],[99,0.772,0],[109,0.783,0],[69,0.682,0],[71,0.642,0],[67,0.593,0],[106,0.809,0],[105,0.809,0],[110,0.791,0],[110,0.816,0],[102,0.785,0],[36,0.529,1],[30,0.506,1],[33,0.516,1]];
+const X0=60,X1=730,Y0=320,Y1=20, XM=120, YMIN=0.2, YMAX=0.85;
+const sx=v=>X0+(X1-X0)*v/XM, sy=v=>Y0-(Y0-Y1)*(v-YMIN)/(YMAX-YMIN);
+const NS='http://www.w3.org/2000/svg';
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+const xt=document.getElementById('xt'), yt=document.getElementById('yt'), plot=document.getElementById('plot');
+for(let v=0;v<=120;v+=20){el('line',{x1:sx(v),x2:sx(v),y1:320,y2:325,stroke:'#92A0AA'},xt);const t=el('text',{x:sx(v),y:340,'text-anchor':'middle'},xt);t.textContent=v}
+for(let v=0.2;v<=0.85;v+=0.1){const y=sy(v);el('line',{x1:60,x2:730,y1:y,y2:y,stroke:'#EEF2F4'},yt);el('line',{x1:55,x2:60,y1:y,y2:y,stroke:'#92A0AA'},yt);const t=el('text',{x:50,y:y+4,'text-anchor':'end'},yt);t.textContent=v.toFixed(1)}
+// floor and oracle
+[[0.258,'地板 0.26'],[0.848,'oracle 0.85']].forEach(([v,l])=>{const y=sy(v);el('line',{x1:60,x2:730,y1:y,y2:y,stroke:'#4F5D68','stroke-dasharray':'2 4'},plot);const t=el('text',{x:726,y:y-4,'text-anchor':'end','font-size':11,fill:'#4F5D68'},plot);t.textContent=l});
+// points
+PTS.forEach(([n,w,ds])=>el('circle',{cx:sx(n),cy:sy(w),r:3.6,fill:ds?'#24558D':'#92A0AA','fill-opacity':ds?.55:.7},plot));
+// saturating curve (paper fit)
+const FLOOR=0.2581912673593088, TOP=0.9375, RATE=0.01263819095477387;
+let d='';for(let n=0;n<=120;n+=2){d+=(n?'L':'M')+sx(n)+' '+sy(FLOOR+(TOP-FLOOR)*(1-Math.exp(-RATE*n)))}
+el('path',{d,fill:'none',stroke:'#965000','stroke-width':2,'stroke-dasharray':'6 4'},plot);
+// blind scripts: A (rest/home alternating) red diamonds, B (cycle of all free activities) purple squares
+function lab(x,y,text,color,right){const t=el('text',{x:right?x-11:x+11,y:y,'font-size':11.5,fill:color,'text-anchor':right?'end':'start','stroke':'#fff','stroke-width':3,'paint-order':'stroke'},plot);t.textContent=text}
+[[30,0.522],[40,0.579],[60,0.734],[120,0.784]].forEach(([n,w])=>{const x=sx(n),y=sy(w);el('path',{d:`M${x-7} ${y} L${x} ${y-8} L${x+7} ${y} L${x} ${y+8} Z`,fill:'#B6403A',stroke:'#fff','stroke-width':1.2},plot);lab(x,y-8,w.toFixed(3),'#B6403A',n>=120)});
+[[30,0.427],[40,0.505],[60,0.568],[120,0.706]].forEach(([n,w])=>{const x=sx(n),y=sy(w);el('rect',{x:x-6,y:y-6,width:12,height:12,fill:'#7E4BA8',stroke:'#fff','stroke-width':1.2},plot);lab(x,y+18,w.toFixed(3),'#7E4BA8',n>=120)});
+})();
+</script>
+</body>
+</html>

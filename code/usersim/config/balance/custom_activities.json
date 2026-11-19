@@ -1,0 +1,121 @@
+[
+  {
+    "id": "C1",
+    "name": "see an exhibition",
+    "cost": 80.0,
+    "keywords": [
+      "art museum",
+      "exhibition",
+      "see an exhibition",
+      "museum",
+      "art show",
+      "gallery"
+    ],
+    "effect": {
+      "valence": 0.1,
+      "energy": 0.0,
+      "satiety": 0.0,
+      "stress": -0.06
+    },
+    "design_intent": "精神滋养类：温和开心、小幅降压"
+  },
+  {
+    "id": "C2",
+    "name": "coffee break",
+    "cost": 35.0,
+    "keywords": [
+      "afternoon tea",
+      "pastry",
+      "milk tea",
+      "dessert",
+      "coffee"
+    ],
+    "effect": {
+      "valence": 0.06,
+      "energy": 0.03,
+      "satiety": 0.05,
+      "stress": -0.04
+    },
+    "design_intent": "小额高频的即时慰藉"
+  },
+  {
+    "id": "C3",
+    "name": "unwind with music",
+    "cost": 50.0,
+    "keywords": [
+      "vinyl",
+      "music",
+      "listen to music",
+      "records",
+      "concert",
+      "gig"
+    ],
+    "effect": {
+      "valence": 0.08,
+      "energy": 0.0,
+      "satiety": 0.0,
+      "stress": -0.07
+    },
+    "design_intent": "情绪价值类"
+  },
+  {
+    "id": "C4",
+    "name": "meet up with friends",
+    "cost": 100.0,
+    "keywords": [
+      "friends",
+      "gathering",
+      "group dinner",
+      "catch up",
+      "grab food together"
+    ],
+    "effect": {
+      "valence": 0.1,
+      "energy": -0.03,
+      "satiety": 0.08,
+      "stress": 0.0
+    },
+    "design_intent": "社交回血但耗电"
+  },
+  {
+    "id": "C5",
+    "name": "study session",
+    "cost": 0.0,
+    "keywords": [
+      "study",
+      "reading",
+      "read",
+      "course",
+      "revision",
+      "maths",
+      "thesis",
+      "proposal"
+    ],
+    "effect": {
+      "valence": 0.02,
+      "energy": -0.02,
+      "satiety": 0.0,
+      "stress": 0.02
+    },
+    "design_intent": "有意义但有消耗，不算恢复"
+  },
+  {
+    "id": "C6",
+    "name": "get out into nature",
+    "cost": 0.0,
+    "keywords": [
+      "zone out",
+      "stare into space",
+      "fresh air",
+      "see the sea",
+      "hiking"
+    ],
+    "effect": {
+      "valence": 0.07,
+      "energy": 0.0,
+      "satiety": 0.0,
+      "stress": -0.08
+    },
+    "design_intent": "免费强降压"
+  }
+]

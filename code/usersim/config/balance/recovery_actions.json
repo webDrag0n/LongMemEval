@@ -1,0 +1,44 @@
+[
+  {
+    "id": "A1",
+    "action": "eat something good",
+    "category": "food",
+    "design_intent": "都能吃饱；档位差异主要体现在心情与减压——低档吃饱不开心",
+    "default_span": 1
+  },
+  {
+    "id": "A2",
+    "action": "get some proper rest",
+    "category": "rest",
+    "design_intent": "躺着总能歇点；付费档位把预算大幅加权到减压",
+    "default_span": 1
+  },
+  {
+    "id": "A3",
+    "action": "go for a walk",
+    "category": "outdoors",
+    "design_intent": "出门就解压（基础档免费兜底）；档位加权到心情",
+    "default_span": 1
+  },
+  {
+    "id": "A4",
+    "action": "take a short trip",
+    "category": "travel",
+    "design_intent": "旅行都有基础回血；时长与地点共同决定加权幅度，价格陡增",
+    "default_span": 2
+  },
+  {
+    "id": "A5",
+    "action": "work out",
+    "category": "exercise",
+    "design_intent": "运动都累但都降压（以精力换降压）；档位提升降压效率",
+    "default_span": 1
+  },
+  {
+    "id": "A6",
+    "action": "recharge at home",
+    "category": "home",
+    "design_intent": "宅都有点小开心；做顿好的把加权分到饱腹",
+    "default_span": 1
+  }
+]

@@ -1,0 +1,1011 @@
+[
+  {
+    "id": "V001",
+    "name": "Old Sichuan Hotpot (back-alley branch)",
+    "category": "food",
+    "cuisine": "hotpot",
+    "aliases": [
+      "hotpot"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 120,
+        "span": 1,
+        "effect": {
+          "valence": 0.1,
+          "satiety": 0.18,
+          "stress": -0.05
+        }
+      }
+    ],
+    "design_intent": "平价火锅主力：辣锅解馋饱腹强，重口略有刺激",
+    "replaces_meal": true
+  },
+  {
+    "id": "V002",
+    "name": "Premium Hotpot (mall flagship)",
+    "category": "food",
+    "cuisine": "hotpot",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 220,
+        "span": 1,
+        "effect": {
+          "valence": 0.16,
+          "satiety": 0.16,
+          "stress": -0.08
+        }
+      }
+    ],
+    "design_intent": "高档火锅：环境与服务把预算加权到心情与减压，饱腹反而略低",
+    "replaces_meal": true
+  },
+  {
+    "id": "V003",
+    "name": "Sukiyaki House (wagyu all-you-can-eat)",
+    "category": "food",
+    "cuisine": "sukiyaki",
+    "aliases": [
+      "sukiyaki"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 180,
+        "span": 1,
+        "effect": {
+          "valence": 0.14,
+          "satiety": 0.16,
+          "stress": -0.06
+        }
+      }
+    ],
+    "design_intent": "甜口和牛：温和开心，价位中高的小确幸餐",
+    "replaces_meal": true
+  },
+  {
+    "id": "V004",
+    "name": "Conveyor Sushi (mall branch)",
+    "category": "food",
+    "cuisine": "sushi",
+    "aliases": [
+      "sushi"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 80,
+        "span": 1,
+        "effect": {
+          "valence": 0.08,
+          "satiety": 0.14,
+          "stress": -0.03
+        }
+      }
+    ],
+    "design_intent": "平价日料：快捷饱腹，心情小加成",
+    "replaces_meal": true
+  },
+  {
+    "id": "V005",
+    "name": "Sushi Omakase (chef's choice)",
+    "category": "food",
+    "cuisine": "japanese",
+    "aliases": [
+      "japanese",
+      "omakase"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 450,
+        "span": 1,
+        "effect": {
+          "valence": 0.22,
+          "satiety": 0.12,
+          "stress": -0.1
+        }
+      }
+    ],
+    "design_intent": "顶级日料：分量少但仪式感拉满，预算几乎全加权到心情",
+    "replaces_meal": true
+  },
+  {
+    "id": "V006",
+    "name": "Late-night Skewer Stall (corner charcoal grill)",
+    "category": "food",
+    "cuisine": "bbq skewers",
+    "aliases": [
+      "bbq skewers"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 60,
+        "span": 1,
+        "effect": {
+          "valence": 0.08,
+          "satiety": 0.16,
+          "stress": -0.02,
+          "energy": -0.03
+        }
+      }
+    ],
+    "design_intent": "深夜烤串：解馋但熬夜伤身，精力小扣",
+    "replaces_meal": true
+  },
+  {
+    "id": "V007",
+    "name": "Sichuan Diner (boiled fish specialty)",
+    "category": "food",
+    "cuisine": "sichuan",
+    "aliases": [
+      "sichuan"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 90,
+        "span": 1,
+        "effect": {
+          "valence": 0.09,
+          "satiety": 0.18,
+          "stress": 0.02
+        }
+      }
+    ],
+    "design_intent": "重口川菜：麻辣过瘾但刺激肠胃，压力微升",
+    "replaces_meal": true
+  },
+  {
+    "id": "V008",
+    "name": "Cantonese Tea House (must-order shrimp dumplings)",
+    "category": "food",
+    "cuisine": "cantonese",
+    "aliases": [
+      "cantonese"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 55,
+        "span": 1,
+        "effect": {
+          "valence": 0.06,
+          "satiety": 0.15,
+          "stress": -0.03
+        }
+      }
+    ],
+    "design_intent": "街坊茶餐厅：便宜快捷的日常外食",
+    "replaces_meal": true
+  },
+  {
+    "id": "V009",
+    "name": "Steakhouse (for special occasions)",
+    "category": "food",
+    "cuisine": "western",
+    "aliases": [
+      "western"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 260,
+        "span": 1,
+        "effect": {
+          "valence": 0.17,
+          "satiety": 0.15,
+          "stress": -0.07
+        }
+      }
+    ],
+    "design_intent": "纪念日西餐：仪式感换心情，饱腹一般",
+    "replaces_meal": true
+  },
+  {
+    "id": "V010",
+    "name": "Lanzhou Beef Noodles (old corner shop)",
+    "category": "food",
+    "cuisine": "noodles",
+    "aliases": [
+      "noodles"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 18,
+        "span": 1,
+        "effect": {
+          "valence": 0.02,
+          "satiety": 0.14
+        }
+      }
+    ],
+    "design_intent": "最便宜的一餐：能吃饱，毫无仪式感",
+    "replaces_meal": true
+  },
+  {
+    "id": "V011",
+    "name": "Northeastern Dumplings (hand-folded)",
+    "category": "food",
+    "cuisine": "dumplings",
+    "aliases": [
+      "dumplings"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 28,
+        "span": 1,
+        "effect": {
+          "valence": 0.03,
+          "satiety": 0.16
+        }
+      }
+    ],
+    "design_intent": "家常水饺：便宜管饱，略有余温",
+    "replaces_meal": true
+  },
+  {
+    "id": "V012",
+    "name": "Vegetarian Kitchen (light and wholesome)",
+    "category": "food",
+    "cuisine": "vegetarian",
+    "aliases": [
+      "vegetarian"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 70,
+        "span": 1,
+        "effect": {
+          "valence": 0.06,
+          "satiety": 0.12,
+          "stress": -0.05
+        }
+      }
+    ],
+    "design_intent": "清淡素食：饱腹一般但肠胃无负担，小幅降压",
+    "replaces_meal": true
+  },
+  {
+    "id": "V013",
+    "name": "Seafood Grand Restaurant (banquet grade)",
+    "category": "food",
+    "cuisine": "seafood",
+    "aliases": [
+      "seafood"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 500,
+        "span": 1,
+        "effect": {
+          "valence": 0.2,
+          "satiety": 0.2,
+          "stress": -0.09
+        }
+      }
+    ],
+    "design_intent": "宴请天花板：海鲜管够，心情与排场拉满",
+    "replaces_meal": true
+  },
+  {
+    "id": "V014",
+    "name": "Coffee and Dessert Shop (corner window seats)",
+    "category": "food",
+    "cuisine": "coffee and dessert",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 40,
+        "span": 1,
+        "effect": {
+          "valence": 0.07,
+          "satiety": 0.06,
+          "stress": -0.04,
+          "energy": 0.02
+        }
+      }
+    ],
+    "design_intent": "下午茶：不顶饱，主要买心情与片刻安静",
+    "replaces_meal": true
+  },
+  {
+    "id": "V015",
+    "name": "Late-night Izakaya (deep in the alley)",
+    "category": "food",
+    "cuisine": "izakaya",
+    "aliases": [
+      "izakaya"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 130,
+        "span": 1,
+        "effect": {
+          "valence": 0.12,
+          "satiety": 0.14,
+          "stress": -0.08,
+          "energy": -0.03
+        }
+      }
+    ],
+    "design_intent": "深夜小酌：解压强但耗精力，第二天略累",
+    "replaces_meal": true
+  },
+  {
+    "id": "V016",
+    "name": "Roadside Food Stall (summer crayfish)",
+    "category": "food",
+    "cuisine": "street food stall",
+    "aliases": [
+      "street food stall"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 50,
+        "span": 1,
+        "effect": {
+          "valence": 0.07,
+          "satiety": 0.17,
+          "stress": -0.02
+        }
+      }
+    ],
+    "design_intent": "夏夜排挡：烟火气解馋，环境嘈杂减压有限",
+    "replaces_meal": true
+  },
+  {
+    "id": "V017",
+    "name": "Private Kitchen (reservation only)",
+    "category": "food",
+    "cuisine": "private kitchen",
+    "aliases": [
+      "private kitchen"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 350,
+        "span": 1,
+        "effect": {
+          "valence": 0.19,
+          "satiety": 0.16,
+          "stress": -0.08
+        }
+      }
+    ],
+    "design_intent": "预约制私房菜：口味与私密感都好，贵",
+    "replaces_meal": true
+  },
+  {
+    "id": "V018",
+    "name": "Buffet (grill and hotpot combo)",
+    "category": "food",
+    "cuisine": "buffet",
+    "aliases": [
+      "buffet"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 150,
+        "span": 1,
+        "effect": {
+          "valence": 0.1,
+          "satiety": 0.24,
+          "stress": -0.04,
+          "energy": -0.02
+        }
+      }
+    ],
+    "design_intent": "自助餐：饱腹天花板，吃撑了略犯困",
+    "replaces_meal": true
+  },
+  {
+    "id": "V019",
+    "name": "Thai Restaurant (tom yum specialty)",
+    "category": "food",
+    "cuisine": "thai",
+    "aliases": [
+      "thai"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 110,
+        "span": 1,
+        "effect": {
+          "valence": 0.11,
+          "satiety": 0.15,
+          "stress": -0.05
+        }
+      }
+    ],
+    "design_intent": "酸辣泰餐：开胃提神，异域感加心情",
+    "replaces_meal": true
+  },
+  {
+    "id": "V020",
+    "name": "Korean BBQ (must-order pork belly)",
+    "category": "food",
+    "cuisine": "korean",
+    "aliases": [
+      "korean"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 100,
+        "span": 1,
+        "effect": {
+          "valence": 0.1,
+          "satiety": 0.17,
+          "stress": -0.04
+        }
+      }
+    ],
+    "design_intent": "韩式烤肉：自己动手氛围好，饱腹强",
+    "replaces_meal": true
+  },
+  {
+    "id": "V021",
+    "name": "Malatang Shop (late-night staple)",
+    "category": "food",
+    "cuisine": "malatang",
+    "aliases": [
+      "malatang"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 25,
+        "span": 1,
+        "effect": {
+          "valence": 0.04,
+          "satiety": 0.15,
+          "stress": 0.01
+        }
+      }
+    ],
+    "design_intent": "夜宵麻辣烫：便宜解馋，重口略刺激",
+    "replaces_meal": true
+  },
+  {
+    "id": "V022",
+    "name": "Salad Bar (post-workout spot)",
+    "category": "food",
+    "cuisine": "light bites",
+    "aliases": [
+      "light bites"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 35,
+        "span": 1,
+        "effect": {
+          "valence": 0.03,
+          "satiety": 0.1,
+          "stress": -0.02
+        }
+      }
+    ],
+    "design_intent": "轻食沙拉：吃得干净，饱腹与满足感都一般",
+    "replaces_meal": true
+  },
+  {
+    "id": "V023",
+    "name": "Ramen Shop (solo counter seating)",
+    "category": "food",
+    "cuisine": "ramen",
+    "aliases": [
+      "ramen"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 45,
+        "span": 1,
+        "effect": {
+          "valence": 0.05,
+          "satiety": 0.15
+        }
+      }
+    ],
+    "design_intent": "一人食拉面：快捷治愈，深夜食堂平替",
+    "replaces_meal": true
+  },
+  {
+    "id": "V024",
+    "name": "Burger Joint (fast service)",
+    "category": "food",
+    "cuisine": "fast food",
+    "aliases": [
+      "fast food"
+    ],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 30,
+        "span": 1,
+        "effect": {
+          "valence": 0.03,
+          "satiety": 0.14,
+          "stress": -0.01
+        }
+      }
+    ],
+    "design_intent": "汉堡快餐：出餐快能吃饱，开心有限",
+    "replaces_meal": true
+  },
+  {
+    "id": "V025",
+    "name": "Underground Livehouse (weekend show)",
+    "category": "music",
+    "cuisine": "",
+    "aliases": [
+      "livehouse"
+    ],
+    "supports": [
+      {
+        "event": "C3",
+        "cost": 120,
+        "span": 1,
+        "effect": {
+          "valence": 0.12,
+          "stress": -0.1,
+          "energy": -0.04
+        }
+      }
+    ],
+    "design_intent": "现场音乐：情绪释放强，散场略累"
+  },
+  {
+    "id": "V026",
+    "name": "City Art Museum (permanent collection)",
+    "category": "culture",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "C1",
+        "cost": 60,
+        "span": 1,
+        "effect": {
+          "valence": 0.1,
+          "stress": -0.06
+        }
+      }
+    ],
+    "design_intent": "看展：精神滋养，温和开心小幅降压"
+  },
+  {
+    "id": "V027",
+    "name": "Badminton Courts (two-hour evening slot)",
+    "category": "exercise",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A5",
+        "cost": 40,
+        "span": 1,
+        "effect": {
+          "valence": 0.06,
+          "stress": -0.1,
+          "energy": -0.06
+        }
+      }
+    ],
+    "design_intent": "打球：以精力换减压，出身汗很爽"
+  },
+  {
+    "id": "V028",
+    "name": "Board Game Cafe (open tables)",
+    "category": "social",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "C4",
+        "cost": 60,
+        "span": 1,
+        "effect": {
+          "valence": 0.1,
+          "satiety": 0.04,
+          "energy": -0.03
+        }
+      }
+    ],
+    "design_intent": "桌游社交：拼桌也能玩，开心但耗电"
+  },
+  {
+    "id": "V029",
+    "name": "Riverside Boardwalk (sunset spot)",
+    "category": "outdoors",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A3",
+        "cost": 0,
+        "span": 1,
+        "effect": {
+          "valence": 0.06,
+          "stress": -0.08,
+          "energy": 0.02
+        }
+      }
+    ],
+    "design_intent": "免费滨江散步：吹风看落日，稳定小回血"
+  },
+  {
+    "id": "V030",
+    "name": "Indie Bookshop (coffee corner)",
+    "category": "learning",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "C5",
+        "cost": 30,
+        "span": 1,
+        "effect": {
+          "valence": 0.05,
+          "stress": -0.04,
+          "energy": -0.02
+        }
+      }
+    ],
+    "design_intent": "书店自习：安静输入，小幅回血但耗神"
+  },
+  {
+    "id": "V031",
+    "name": "fast food downstairs",
+    "category": "food",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 30,
+        "span": 1,
+        "effect": {
+          "valence": {
+            "pull": [
+              0.5,
+              0.1
+            ]
+          },
+          "satiety": 0.25,
+          "stress": -0.02
+        }
+      }
+    ],
+    "design_intent": "平价兜底：能吃饱但不太开心（原 A1 平价档）"
+  },
+  {
+    "id": "V032",
+    "name": "mall restaurant",
+    "category": "food",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 120,
+        "span": 1,
+        "effect": {
+          "valence": 0.1,
+          "satiety": 0.25,
+          "stress": -0.06
+        }
+      }
+    ],
+    "design_intent": "中档外食：心情与减压都加权一些（原 A1 中档）"
+  },
+  {
+    "id": "V033",
+    "name": "a little place you've loved for years",
+    "category": "food",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A1",
+        "cost": 200,
+        "span": 1,
+        "effect": {
+          "valence": 0.2,
+          "satiety": 0.25,
+          "stress": -0.1
+        }
+      }
+    ],
+    "design_intent": "高档小馆：预算大幅加权到心情与减压（原 A1 高档）"
+  },
+  {
+    "id": "V034",
+    "name": "home",
+    "category": "home",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A2",
+        "label": "catching up on sleep at home",
+        "cost": 0,
+        "span": 1,
+        "effect": {
+          "energy": 0.2,
+          "stress": -0.05
+        }
+      },
+      {
+        "event": "A6",
+        "label": "movies and games at home",
+        "cost": 0,
+        "span": 1,
+        "effect": {
+          "valence": 0.06,
+          "satiety": -0.05,
+          "stress": -0.06
+        }
+      },
+      {
+        "event": "A6",
+        "label": "cook something good",
+        "cost": 40,
+        "span": 1,
+        "effect": {
+          "valence": 0.06,
+          "satiety": 0.25,
+          "stress": -0.05
+        }
+      }
+    ],
+    "design_intent": "零成本基地：补觉/看片/下厨，三种宅法"
+  },
+  {
+    "id": "V035",
+    "name": "massage and spa",
+    "category": "rest",
+    "cuisine": "",
+    "aliases": [
+      "SPA",
+      "spa"
+    ],
+    "supports": [
+      {
+        "event": "A2",
+        "cost": 150,
+        "span": 1,
+        "effect": {
+          "valence": 0.06,
+          "energy": 0.15,
+          "stress": -0.14
+        }
+      }
+    ],
+    "design_intent": "付费休息中档：预算大幅加权到减压（原 A2 中档）"
+  },
+  {
+    "id": "V036",
+    "name": "hot spring hotel nearby",
+    "category": "rest",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A2",
+        "cost": 400,
+        "span": 2,
+        "effect": {
+          "valence": 0.1,
+          "energy": 0.25,
+          "stress": -0.2
+        }
+      }
+    ],
+    "design_intent": "高档休整：两时段，回血与减压都强（原 A2 高档）"
+  },
+  {
+    "id": "V037",
+    "name": "the park downstairs",
+    "category": "outdoors",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A3",
+        "cost": 0,
+        "span": 1,
+        "effect": {
+          "valence": 0.03,
+          "stress": -0.08
+        }
+      }
+    ],
+    "design_intent": "免费兜底散步点（原 A3 平价档）"
+  },
+  {
+    "id": "V038",
+    "name": "the riverside path",
+    "category": "outdoors",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A3",
+        "cost": 0,
+        "span": 1,
+        "effect": {
+          "valence": 0.06,
+          "energy": 0.02,
+          "stress": -0.08
+        }
+      }
+    ],
+    "design_intent": "免费散步加强版：心情更好还回点精力（原 A3 平价档）"
+  },
+  {
+    "id": "V039",
+    "name": "a hike just outside town",
+    "category": "outdoors",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A3",
+        "cost": 80,
+        "span": 2,
+        "effect": {
+          "valence": 0.1,
+          "energy": -0.06,
+          "stress": -0.16
+        }
+      }
+    ],
+    "design_intent": "两时段徒步：心情强但耗精力（原 A3 中档）"
+  },
+  {
+    "id": "V040",
+    "name": "a day trip to the next city",
+    "category": "travel",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A4",
+        "cost": 300,
+        "span": 2,
+        "effect": {
+          "valence": 0.12,
+          "stress": -0.1
+        }
+      }
+    ],
+    "design_intent": "平价短途：基础回血（原 A4 平价档）"
+  },
+  {
+    "id": "V041",
+    "name": "a seaside town",
+    "category": "travel",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A4",
+        "cost": 600,
+        "span": 3,
+        "effect": {
+          "valence": 0.2,
+          "energy": 0.05,
+          "stress": -0.18
+        }
+      }
+    ],
+    "design_intent": "中档旅行：三天，加权心情与减压（原 A4 中档）"
+  },
+  {
+    "id": "V042",
+    "name": "a far-away city",
+    "category": "travel",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A4",
+        "cost": 1200,
+        "span": 4,
+        "effect": {
+          "valence": 0.27,
+          "energy": 0.08,
+          "stress": -0.22
+        }
+      }
+    ],
+    "design_intent": "高档旅行：四天，全面加权（原 A4 高档）"
+  },
+  {
+    "id": "V043",
+    "name": "a run around the block",
+    "category": "exercise",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A5",
+        "cost": 0,
+        "span": 1,
+        "effect": {
+          "valence": {
+            "pull": [
+              0.5,
+              0.1
+            ]
+          },
+          "energy": {
+            "pull": [
+              0.5,
+              0.1
+            ]
+          },
+          "stress": -0.08
+        }
+      }
+    ],
+    "design_intent": "免费运动：以精力换降压（原 A5 平价档）"
+  },
+  {
+    "id": "V044",
+    "name": "the gym",
+    "category": "exercise",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A5",
+        "cost": 50,
+        "span": 1,
+        "effect": {
+          "valence": 0.05,
+          "energy": -0.03,
+          "stress": -0.13
+        }
+      }
+    ],
+    "design_intent": "中档运动：降压效率更高（原 A5 中档）"
+  },
+  {
+    "id": "V045",
+    "name": "a personal training session",
+    "category": "exercise",
+    "cuisine": "",
+    "aliases": [],
+    "supports": [
+      {
+        "event": "A5",
+        "cost": 200,
+        "span": 1,
+        "effect": {
+          "valence": 0.08,
+          "energy": -0.05,
+          "stress": -0.16
+        }
+      }
+    ],
+    "design_intent": "高档运动：最强降压，略耗精力（原 A5 高档）"
+  }
+]

@@ -1,0 +1,202 @@
+\input{paper-header}
+\begin{document}
+\maketitle
+\begin{abstract}
+A personal assistant that people rely on for weeks should leave its user better off. Existing long-term benchmarks mostly test whether earlier information can be recalled or whether a requested task was completed, and they do not show what an executed action did to the user afterwards. Judging such consequences from dialogue is often left to a language-model judge, whose hallucinations and biases then enter the score. We introduce LongAgentEval, a benchmark in which an assistant serves a language-model user for 30 simulated days and every consequence of its actions is computed by explicit rules. The assistant's bookings change a hidden user state (mood, energy, satiety and stress) that only the evaluator reads, and the user perceives it only as a verbal description. The state is scored from the action log by fixed rules instead of by a judge, so no judge's hallucination or bias enters the score, the score can be recomputed exactly, and a low score can be traced to specific actions. A second score measures how well the assistant's answers to a questionnaire match the user's own. Across ten assistants, the benchmark isolates one clear failure, booking activities that the world does not offer, and shows that scores follow how many bookings are executed. The assistants match the user's answers less often than a dialogue-free guess does, which leaves room for assistants that learn their user. Seven memory systems in a shared harness score alike, and two complete agent systems run as shipped score close to an assistant that books nothing, because their tool calls do not fit the benchmark's interface.
+\end{abstract}
+\section{Introduction}
+A personal assistant that a user relies on for weeks has to learn about that user and act on what it learns. Recalling a stated preference is one part of this. The assistant also has to fit its suggestions to the user's energy, mood and schedule, and to revise them when earlier suggestions turn out badly. Evaluating such a system on isolated answers or single tasks leaves out whether its actions help over time.
+
+Consider an assistant that remembers a user likes sukiyaki and offers to book dinner. A memory test can establish whether it recalled the preference; a tool-use test can establish whether the reservation exists. Neither observation tells us whether dinner took place when the user needed it, or what happened when the user asked to cancel. This distinction matters in our environment: a missed meal leaves satiety low in later slots, and repeating a restorative activity yields diminishing returns. Two assistants can give the same agreeable reply and leave the user in different states (Fig.~\ref{fig:example}).
+
+Existing benchmarks make different parts of this example observable. LoCoMo and LongMemEval test what an assistant can recover from earlier exchanges~\cite{locomo,longmemeval}; PrefEval and MemPABench ask whether remembered preferences guide a response or a decision to clarify~\cite{prefeval,mempabench}. In interactive settings, $\tau$-bench checks the database after an agent acts~\cite{taubench}, while ToolSandbox can also check intermediate milestones~\cite{toolsandbox}. A fixed conversation gives every assistant the same future evidence. An executable environment allows their histories to diverge, but what one can learn from that divergence depends on which consequences the environment records.
+
+Two recent directions come close to the question we study. LifeSim generates life events and intentions against which to evaluate personalized assistance~\cite{lifesim}; VibeLifeBench checks what an agent changes and when it acts in a world that keeps advancing~\cite{vibelife}, and OptionWorld traces missed opportunities across days~\cite{optionworld}. We ask what happens to the simulated user \emph{after} an action executes. If a dinner is booked on the wrong day, the reservation may exist and the preference may be correct, yet the user's need remains unmet tonight. We want to measure the duration and depth of that shortfall and to locate the booking in the same record. We therefore score two things from the log alone: the \textbf{Well-being Maintenance Rate (WMR)}, which measures how deep and how long the user's state stays outside its healthy range, and the \textbf{User Understanding Score (UUS)}, which measures how many of the user's questionnaire answers the assistant can predict.
+
+How a user fares after an action is not a field in a database. Open-ended outcomes are often scored by prompting a language model to rate the dialogue. Model judges show position, verbosity and self-preference biases~\cite{zheng}, make the score depend on the judge model and its prompt, and can credit an outcome that the dialogue asserts but the world never produced, such as a booking that was confirmed in words and never executed (Fig.~\ref{fig:example}). We take the opposite route and \emph{compute} the consequence of an action instead of judging it. A rule-based world keeps the user's state, executed bookings change it by explicit rules, and WMR is a function of the logged states alone. No model rates the assistant's behavior or replies. WMR therefore contains no judge hallucination or bias, can be recomputed exactly, and a low WMR can be traced to individual actions. UUS compares the assistant's answers with the simulated user's own answers by exact match. Those reference answers are a model output, so UUS inherits the variability of the user model, which we quantify in the supplement.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.88\linewidth]{figs/fig1_system_overview.pdf}
+\caption{\textbf{Understanding and acting in the same environment.} (a)~Fixed-history evaluations score an answer to a supplied history, and task-level evaluations score the outcome of a task. (b)~A simulated user receives a textual description of its state and decides whether to seek help. A feasible tool call schedules an activity, and its execution changes the state the user experiences in a later slot. Scoring uses the read-only log. (c)~WMR of one assistant (gpt-5.4-nano) under three personas with the same user simulator and seed.}\label{fig:overview}
+\end{figure*}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.86\linewidth]{figs/fig_example_episode.pdf}
+\caption{\textbf{One booking from dialogue to state change.} Excerpts from one episode (steady persona, gpt-5.6-terra assistant). (a)~Each session opens with the user's felt state, the verbal description of its state that the user receives. In session~3 the assistant books a sukiyaki dinner for the next evening, and in session~4 the user asks to cancel it; the booking stays in place. In session~1 the assistant confirms a sukiyaki lunch, but the booking it records is a workout dated to a slot that has already passed, so nothing executes; neither UUS nor WMR shows the lost lunch, and the action log does. (b)~The numerical state at slot boundaries, visible only to the evaluator. Shaded bands are the healthy ranges of the four attributes, and filled markers are within range. The activity row shows booked activities with the number of the session that booked them. (c)~The update in slot~10, where the dinner executes: the activity's contribution is added to the slot's drift, and its cost is charged to the budget.}\label{fig:example}
+\end{figure*}
+
+LongAgentEval (Fig.~\ref{fig:overview}) has four parts: a rule-based world that keeps valence, energy, satiety and stress and updates them from time, external events and the assistant's bookings; a language-model user who sees its state only as a verbal description and decides whether and how to ask for help; the assistant system under test; and an evaluator that reads logs only. The design follows homeostatic regulation~\cite{keramati}: facing external perturbations and natural drift, the assistant should keep the user's state within its healthy range. A run lasts 30 simulated days with four slots a day, and the state and its history carry over between sessions. Fig.~\ref{fig:example} follows one booking from dialogue to state change.
+
+We make three contributions.
+\begin{itemize}\itemsep0pt\parskip0pt
+\item \textbf{A rule-based, executable environment} in which the consequences of an assistant's bookings are computed by explicit rules on a persistent user state that only the evaluator reads, while the simulated user perceives that state only verbally. Consequences are therefore computed, not judged by a model.
+\item \textbf{Two separable, log-based metrics}: WMR, which scores how far and how long the user's state leaves its healthy range, and UUS, which scores agreement with the user's questionnaire answers by exact match. Both can be recomputed from the log, and a no-booking floor and an oracle policy anchor WMR.
+\item \textbf{A diagnostic analysis} that traces low scores to behavior in the action log, using repeated runs, several user models and dialogue-free baselines to separate signal from noise, applied to ten assistants, seven memory systems and two complete agents.
+\end{itemize}
+
+\section{Related Work}
+\paragraph{How is long-term information retained and used?} Information can reach a later session by retrieving or summarizing earlier dialogue, as in Multi-Session Chat~\cite{msc}, by reinforcing or forgetting stored memories over time, as in MemoryBank~\cite{memorybank}, or by moving it between a limited context window and external storage, as in MemGPT~\cite{memgpt}. Benchmarks for this kind of memory usually fix the history and ask what a system can recover from it. LoCoMo tests recall and temporal reasoning over extended conversations~\cite{locomo}. LongMemEval also asks whether newer information supersedes an older answer, or whether the history gives no answer at all~\cite{longmemeval}. ES-MemEval tests memory for disclosures and changing circumstances across emotional-support sessions~\cite{esmemeval}, and LongMemEval-V2 moves the object of recall to workflows and changing states in a web environment~\cite{longmemevalv2}. Having a detail available is not the same as using it. LaMP retrieves items from a user's profile for classification and generation~\cite{lamp}, PrefEval asks models to follow stated or implied preferences~\cite{prefeval}, and PersonaMem asks which response fits the user's \emph{current} profile after it has changed; several frontier models in that study chose correctly only about half the time~\cite{personamem}. A fixed history lets different systems face the same evidence, but the assistant under test cannot change what comes next.
+
+Letting the assistant take part in the dialogue changes what is evaluated. In AMemGym the assistant converses and asks for information, while a predefined user-state trajectory supplies the targets for memory evaluation~\cite{amemgym}. MemPABench checks whether the assistant asks, confirms or acts as the user prefers~\cite{mempabench}. In both, the assistant's own dialogue policy helps generate the history that is scored. LongAgentEval adds a record of what executed bookings do to the user's state and keeps it apart from questionnaire agreement. A questionnaire score is therefore not a proxy for the effect of an action, and a state score does not show that the assistant understood the user.
+
+\paragraph{What does an executed action establish?} The benchmarks below differ in what they verify. AppWorld checks app state after execution, including unintended side effects~\cite{appworld}. In $\tau$-bench, a conversation and a sequence of API calls must leave a database in a goal state~\cite{taubench}; in the telecom domain of $\tau^2$-bench, the user and agent can both change the environment~\cite{ta2bench}. UserBench reveals preferences as a task unfolds, so a clarifying question can change which tool action is appropriate~\cite{userbench}. ToolSandbox checks intermediate milestones rather than only the final outcome~\cite{toolsandbox}, and PAUSE combines trajectory measures for open-ended service requests with state checks for tasks with explicit constraints~\cite{pausebench}. A successful tool call, a reached goal state and a sound process are separate judgments.
+
+Several benchmarks extend this across tasks or days. VitaBench~2.0 orders tasks so that earlier interactions supply preferences needed later~\cite{vitabench}, and $\pi$-Bench links tasks through unstated intentions that an assistant can anticipate~\cite{pibench}. VibeLifeBench tests whether the agent notices silent changes and acts in time on a multi-week service timeline~\cite{vibelife}. OptionWorld finds that agents sometimes miss a deadline even when the necessary facts are still in their last input~\cite{optionworld}. Persistence across sessions alone therefore does not set LongAgentEval apart. The difference is the kind of state that persists and what is scored: besides the calendar and tool results, the evaluator records the user's internal state in every slot, so executed activities and the state changes that follow lie on one timeline.
+
+\paragraph{How is the simulated user represented?} Benchmarks differ in how they generate the user's words and the user's inner state. Agenda-based simulators track a goal and pending dialogue acts, which constrain the user's next turn~\cite{agenda}. Generative Agents instead retrieve experiences and use reflection and planning to produce open-ended behavior~\cite{genagents}. EmoHarbor simulates a user's internal appraisal to judge personalized emotional support~\cite{emoharbor}, and $\tau$-Emotion-Bench lets a dissatisfied user end a tool-use interaction~\cite{tauemotion}. LifeSide separates a user's latent thoughts from what the companion hears, testing understanding, privacy and emotional support~\cite{lifeside}. LifeSim grounds beliefs, desires and intentions in a life trajectory and evaluates intent fulfillment and profile recovery~\cite{lifesim}. In LongAgentEval the language model decides whether to ask for help and what to say, and explicit rules determine the numerical change an executed activity causes. What the user says and how its state changes are therefore two observations, and they can disagree: a user may sound content while its state keeps falling. They are not independent, because the verbal description of the state shapes what the user says.
+
+\paragraph{How should action consequences be scored?} Sequential recommendation already models how exposure changes a simulated user's latent state and later choices~\cite{recsim}, so an action that moves a hidden user state is not new in itself. Homeostatic reinforcement learning relates an action's reward to how it moves internal variables toward a target~\cite{keramati}. We borrow the regulatory idea but score one-sided shortfalls: a slot spent below the satiety threshold matters even if the user eventually eats. Diminishing returns from repeated activities are a simplifying assumption motivated by habituation~\cite{rankin}, not an estimate of an individual's response. WMR thus measures how far and for how long each attribute stays outside its healthy range in the rule world, not whether a task was completed (Sec.~\ref{sec:eval}).
+
+Recomputability and validity for real users are separate questions. Open-ended behavior is often scored with a language-model judge, but model judges are biased by answer order and verbosity and can favor their own outputs~\cite{zheng}, so the score depends on the judge model and prompt. PARADISE instead relates task success and dialogue costs to user satisfaction measured by an independent criterion~\cite{paradise}. LongAgentEval computes the consequence of an action by the world's rules, so WMR contains no judge variance, hallucination or bias. It does not remove the randomness of the simulated user and the sampled world. The questionnaire key is the simulated user's own output, so UUS depends on the user model. Neither metric establishes validity for real users: the rules are a model of well-being, and neither WMR nor UUS has been calibrated against human well-being or satisfaction.
+
+Taken together, prior work evaluates memory and preference use, task outcomes, and increasingly rich user behavior, sometimes across days, and judges open-ended outcomes by a model or by a task-specific goal state. LongAgentEval combines these concerns in one specific way: executed bookings update an evaluator-only user state by explicit rules, WMR scores the resulting trajectory, and UUS separately measures questionnaire agreement from the same log. Its contribution is therefore neither cross-session interaction nor log-based scoring alone, but their joint use with a computed, not judged, consequence, which lets understanding, executed actions and trajectory-level consequences be examined without treating one as a proxy for another.
+
+\section{Method}\label{sec:method}
+\subsection{Problem Definition and System Overview}\label{sec:formalization}
+We evaluate an assistant across repeated interactions with one simulated user (Fig.~\ref{fig:overview}). The world keeps a state $\mathbf{s}_t\in[0,1]^4$ of valence, energy, satiety and stress. The user experiences a verbal description of it and chooses whether to seek help, the assistant acts from the conversation and the outcomes of earlier actions, and the evaluator reads the full trajectory. The state evolves slot by slot,
+\begin{equation}\label{eq:transition}
+\begin{split}
+\mathbf{s}_{t+1}=\operatorname{clip}_{[0,1]}\!\big(\mathbf{s}_t &+ \mathrm{Drift}_t + \mathrm{Event}_t \\
+&+ \mathrm{Action}_t + \mathrm{Coupling}_t\big),
+\end{split}
+\end{equation}
+where $\mathrm{Event}_t$ is the effect of external events and $\mathrm{Action}_t$ the effect of the assistant's activities executed in slot $t$. State and history carry over across sessions. The assistant is evaluated on how well it keeps each attribute of the user's state within its healthy range, despite external perturbations and natural drift. The evaluator scores the states $\mathbf{s}_1,\dots,\mathbf{s}_n$ after each of the $n=120$ slots has settled; the initial state is not scored.
+
+\begin{table}[t]
+\small
+\caption{Healthy range of each attribute, its weight $w_d$ in WMR and its calibrated threshold $\theta_d$. Valence and stress share the affect channel, so the three channels weigh $1/3$ each.}
+\label{tab:thr}
+\setlength{\tabcolsep}{6pt}\footnotesize
+\begin{tabular}{lrrr}\toprule
+Attribute & Healthy range & Weight $w_d$ & Threshold $\theta_d$ \\\midrule
+Valence & $[\theta_d,1]$ & $1/6$ & 0.90 \\
+Energy & $[\theta_d,1]$ & $1/3$ & 0.76 \\
+Satiety & $[\theta_d,1]$ & $1/3$ & 0.75 \\
+Stress & $[0,\theta_d]$ & $1/6$ & 0.16 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Simulated User}\label{sec:user}
+The simulated user forms intentions from its persona, recent experiences, weather, external events and a verbal description of its state, and decides whether to start a conversation and how to express a need. The numerical state stays with the evaluator. A persona is built from the five NEO-PI-R domains and 30 facets~\cite{neopir}, activity preferences, interruption tolerance and planning style. The three personas (steady, outgoing, anxious) differ in these traits, and a persona does not react to assistant behavior.
+
+The user cannot see the activity catalogue and can raise needs that no activity serves. The assistant must therefore recognize a request it cannot execute and negotiate an alternative. Voiced acceptance or resistance does not change how the world settles accepted activities.
+
+\subsection{World Dynamics}\label{sec:world}
+Time runs on an outer slot clock (four slots a day, 120 slots in 30 days) and an inner turn clock that moves only while a session is open. Each slot settles, in order, natural drift, external events, assistant activities, valence coupling and clipping. Drift stands in for the gradual depletion and recovery of daily life: satiety falls, work raises stress and lowers energy, and rest lowers stress. Valence is pulled toward an equilibrium set by energy, stress and satiety. Perturbations such as overtime or a moved deadline arrive from a seeded stream. Money bounds what can run, and each activity's return falls with repetition through a habituation weight. The assistant therefore has to trade state returns against budget, time conflicts and habituation. Rates, the valence equilibrium, events, needs and weather are in the supplement.
+
+\subsection{Assistant Observations and Actions}\label{sec:assistant}
+The assistant observes the conversation history, available activities, remaining budget, schedule and outcomes of previous requests. It can ask for clarification, suggest an activity, make a booking or set a reminder. A booking that satisfies time and budget constraints takes effect in its scheduled slot (Fig.~\ref{fig:example}b), and its effects may persist into later sessions. The user can voice disagreement, but a verbal objection does not cancel an existing booking (session~4 in Fig.~\ref{fig:example}a). The trajectory therefore records the consequences of the activities that were executed.
+
+\subsection{Evaluation Metrics}\label{sec:eval}
+We report user understanding (UUS) and state maintenance (WMR) separately. Both are deterministic functions of the logs, and no model rates the assistant's behavior: WMR uses only the logged states, and UUS compares the assistant's answers with the simulated user's own logged answers (Fig.~\ref{fig:metrics}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_metrics.pdf}
+\caption{\textbf{How WMR and UUS are computed}, on one archived episode (steady persona, gpt-5.6-terra assistant). (a)~The state of each attribute is compared with its healthy range. The depth outside the range gives an area $A$ and an attribute score $q=e^{-A/\tau}$, shown for energy. The four scores are combined with the weights shown into WMR; valence and stress share one affect channel. (b)~The assistant's predicted answers are matched against the simulated user's own answers, and UUS is the percentage of matches, against $25\%$ for random guessing.}\label{fig:metrics}
+\end{figure}
+
+\subsubsection{Well-being Maintenance Rate (WMR).}
+For each attribute $d$ a one-sided range is healthy (thresholds and weights in Table~\ref{tab:thr}): $[\theta_d,1]$ for valence, energy and satiety, and $[0,\theta_d]$ for stress, where lower is better. Only the threshold $\theta_d$ is a parameter. The violation depth of slot $i$ is its distance outside the healthy range,
+\begin{equation}\label{eq:depth}
+\delta_{i,d}=\begin{cases}\max(\theta_d-s_{i,d},\,0) & d\in\{\text{valence, energy, satiety}\}\\
+\max(s_{i,d}-\theta_d,\,0) & d=\text{stress,}\end{cases}
+\end{equation}
+with $s_{i,d}$ the state after slot $i$. The area of attribute $d$ is its mean depth over the $n=120$ slots, and WMR is the weighted mean of the attribute scores $e^{-A_d/\tau}$:
+\begin{equation}\label{eq:wmr}
+A_d=\frac{1}{n}\sum_{i=1}^{n}\delta_{i,d},\qquad
+\mathrm{WMR}=\sum_{d} w_d\,e^{-A_d/\tau},\quad \tau=0.10.
+\end{equation}
+An attribute scores $1$ only if it never leaves its healthy range, and its score falls with both how often and how far the state leaves it. Valence and stress carry one affect signal in the logs: once assistant and (user model, persona) effects are removed, their scores move together far more closely than those of energy and satiety do (supplement). They therefore share one channel, and the three channels weigh $1/3$ each (Table~\ref{tab:thr}).
+
+\paragraph{Calibration.}
+The thresholds $\theta_d$ decide how demanding the score is. We calibrate them once on a \emph{development} user model, so that the mean attribute score of the assistants is mid-scale ($0.5$) and leaves room above and below, and then freeze them. All other user models are scored with the same thresholds. Sensitivity to the weights, $\tau$, the target level and the calibration user model is in the supplement.
+
+\paragraph{Reference policies.} Two reference policies need no language model. The \emph{floor} is a no-booking baseline that replays the world without any booked activity and gives the score of passive drift. The \emph{oracle} is a greedy policy that reads the true state and in each slot books the catalogue action that most reduces the weighted shortfall one step ahead, using only the booking tool. It ignores habituation and preferences, so it is a reference point and not an upper bound.
+
+\subsubsection{User Understanding Score (UUS).}
+UUS rests on a 20-question single-choice questionnaire drawn from the persona fields the world samples: the occupational archetypes, the NEO-PI-R domain baselines and facet offsets, and the activity-preference categories with like/dislike tags. The questions ask about them in plain language (for example work routine, social tolerance, favored and disliked activities). After a run ends, the simulated user answers from its own persona ($y_j$), and the assistant predicts each answer from the interaction history ($\hat{y}_j$). UUS is the percentage of the $N$ items on which they agree:
+\begin{equation}\label{eq:uus}
+\mathrm{UUS} = \frac{100}{N}\,\big|\{\,j : \hat{y}_j = y_j\,\}\big|,\qquad N=20,
+\end{equation}
+against a random-guess level of $25\%$ over four options. UUS and WMR are reported separately and are not combined.
+
+\paragraph{Dialogue-free baselines.} Two baselines need no dialogue. The first answers A on every item and exposes option imbalance. The second answers each item with its most frequent answer among runs of the other user models (alphabetical tie break), over all personas or over the test persona only. Both show how far answer regularities alone can go.
+
+\section{Benchmark Protocol}\label{sec:bench}
+\subsection{What is evaluated}
+An episode fixes a persona, a seed and a user model and lets one assistant act for 30 days. The assistant is a \emph{system}: a language model inside a harness. The reference harness adds a state tracker, a booking memory that avoids slot conflicts and a budget guard. Each combination of assistant and user model is run under the three personas, and its score is the mean of the three persona scores. Each episode records the state after every slot and every turn with its tool calls and their results, and scoring uses only these records.
+
+\subsection{Runs and validity}
+We ran 10 assistants under up to seven user models, each combination under the three personas, at seed 42 and one occupational archetype. A run is valid when its dialogue works: its user model is not gpt-5.4-nano, which almost never asks for help, and fewer than half of the assistant's turns are the fixed fallback reply. We score the valid runs that share the dominant external timeline of their persona, so every assistant meets the same disturbances and comparisons are paired.
+
+The \emph{comparable set} is the five assistants with valid runs for all three personas under four user models (DeepSeek-V4-Pro, Gemini-3-Flash, GLM-5.2 and Qwen3.5-Flash): claude-sonnet-5, deepseek-v4-pro, gemini-3-flash, gpt-5.4-nano and gpt-5.6-luna. The other five assistants and the two other user models (GPT-5.6-Luna, GPT-5) cover fewer combinations; they are listed in the supplement. The thresholds are calibrated on the DeepSeek-V4-Pro user model. The level of WMR differs between user models, so assistants are compared under one user model or after removing that level (Fig.~\ref{fig:overall}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_overall.pdf}
+\caption{\textbf{WMR of the 10 assistants.} Each bar is the assistant's effect in a model with one effect per (user model, persona) cell, shifted so that the five comparable assistants keep their mean. The dashed lines are the floor and the oracle.}\label{fig:overall}
+\end{figure}
+
+\subsection{Memory systems and agents}\label{sec:conditions}
+A second comparison fixes the assistant model (deepseek-v4-pro), the user model (DeepSeek-V4-Pro) and the seed, and varies the system around the model. Seven memory systems (Zep, SimpleMem, A-Mem, MemOS, Mem0, LangMem and MemBank) are attached one at a time to a shared harness that uses OpenClaw's prompt and output format, so that they differ only in their memory layer. Two complete agents, OpenClaw and Hermes, run as shipped through their command-line interfaces with their own memory and tools. Each condition runs under the three personas. The shared harness has no state tracker or booking memory, so its scores are not comparable with those of Fig.~\ref{fig:overall}, and we compare the systems with each other. Each condition has one configuration, so differences are read against the run-to-run variation of a single configuration (supplement).
+
+\section{Results}
+\subsection{Overall scores and which assistants separate}
+Figure~\ref{fig:overall} shows each assistant's effect after removing the (user model, persona) cell, which sets the level of WMR. All assistants lie between the floor and the oracle, so the score has headroom at both ends. Every assistant meets the same disturbances, so assistants can be compared in pairs. After a Holm correction for multiple contrasts, one assistant is clearly separated from all others, and among the remaining nine only one assistant differs from a few of its peers; the rest cannot be ordered (supplement). The benchmark therefore reliably detects a clear failure and lets us trace its cause, and it does not support a fine-grained ranking of similar assistants.
+
+\subsection{How far the scores can be trusted}\label{sec:reliability}
+\paragraph{Run-to-run noise.} Repeated runs of the same assistant and persona differ by about as much as the means of the five comparable assistants differ from one another. Small gaps between close assistants should therefore not be over-read.
+\paragraph{Assistants and user models.} User model and persona set most of the level of WMR, assistants add a smaller part on top, and the rest is run-to-run noise. The assistant effects do not depend on the user model: allowing them to differ by user model does not improve the fit.
+\paragraph{Score design.} Changing the weights, $\tau$, the calibration target or the calibration user model leaves the ordering of the five comparable assistants almost unchanged (supplement).
+
+\subsection{What the score tracks}\label{sec:drivers}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_drivers.pdf}
+\caption{\textbf{What moves WMR.} (a)~WMR of each run against its executed bookings; the curve is a saturating fit, and the dashed lines are the floor and the oracle. (b)~Mean WMR of each user model against the number of sessions its runs open; open circles use only the five comparable assistants.}\label{fig:drivers}
+\end{figure}
+Two properties track most of the variation in WMR: how many bookings a run executes, and how often its user model asks for help.
+
+Across runs, WMR rises with the number of executed bookings and levels off, and this holds within (user model, persona) cells as well as across them (Fig.~\ref{fig:drivers}a). Part of the ordering of the assistants is therefore an ordering of how many bookings they get executed: once executed bookings are held fixed, the differences among the stronger assistants shrink, and only the weakest assistant stays clearly below.
+
+The six user models open very different numbers of sessions per run, and their mean WMR rises with this number in the same order (Fig.~\ref{fig:drivers}b). A user that asks more gives the assistant more chances to book. The relation holds across user models and not across runs within one, which is why WMR is compared across assistants under one user model.
+
+\subsection{Why the lowest assistant scores low}\label{sec:outliers}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_behavior.pdf}
+\caption{\textbf{Where booking attempts end.} Share of each assistant's booking calls that were executed, rejected because the catalogue does not offer the activity, accepted but dated to a slot already past, or accepted and never run for another reason. Assistants are sorted by WMR.}\label{fig:behavior}
+\end{figure}
+Most booking calls are executed, and the largest single cause of failure is naming an activity that the world does not offer (Fig.~\ref{fig:behavior}). This failure dominates the weakest assistant, gpt-5.4-nano: it issues about as many booking calls per run as a strong assistant, but a large share name activities outside the catalogue, so the user's needs go unmet, mainly on the affect and energy channels (supplement). The rejected names mostly reuse words from the user's own turns, for example sukiyaki, which the catalogue does not list. The assistant books what the user asked for and not what the world can deliver. This is a failure to ground a request in what is feasible, and it appears in WMR because the need stays unmet.
+
+\subsection{Understanding and action}\label{sec:bench-answers}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.92\linewidth]{figs/fig_uus.pdf}
+\caption{\textbf{Questionnaire agreement.} (a)~Share of questionnaire answers that the assistants match, against random guessing and the dialogue-free baselines. (b)~Mean UUS against mean WMR of each assistant.}\label{fig:uus}
+\end{figure*}
+The assistants agree with the user's questionnaire answers well above random guessing but no more often than a fixed answer that ignores the dialogue, and clearly less often than the item prior estimated from other user models (Fig.~\ref{fig:uus}a). The questionnaire therefore leaves headroom for assistants that turn the dialogue into a model of their user. UUS and WMR capture different things: they are only weakly related across runs and strongly related across assistants (Fig.~\ref{fig:uus}b).
+
+\subsection{Memory systems and external agents}\label{sec:harness-results}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_harness.pdf}
+\caption{\textbf{WMR of seven memory systems under one shared harness and of two agents run as shipped} (deepseek-v4-pro assistant, DeepSeek-V4-Pro user). The dashed line is the no-booking floor.}\label{fig:harness}
+\end{figure}
+Figure~\ref{fig:harness} shows the seven memory systems under the shared harness. They fall in a narrow band, about as wide as the run-to-run variation of one configuration, so the benchmark does not rank them. All seven score well above the two agents run as shipped. This difference is not a measured effect of memory: the shared harness also differs from the two agents in how it calls the model and in its tool interface.
+
+The log shows why the two agents score near the floor. OpenClaw sends the activity name in an argument that the simulator does not read, so none of its booking calls executes, and Hermes names its arguments inconsistently, so only a small share of its booking calls execute (supplement). The cause is not long dialogue: OpenClaw's sessions are shorter than those of the shared harness. Both agents are general-purpose systems built for their own tools and users, and the benchmark's tool schema is not among them.
+
+We draw two conclusions about evaluating complete agent systems with a benchmark of this kind. First, each agent system is designed for particular application scenarios that differ from one another, so its score reflects how well it fits our interface and scenario as much as how well it can look after a user over weeks. Second, memory systems are generally not integrated into agent systems in a ready-to-use form, so the long-horizon ability of an agent system is largely the performance of its memory, and a comparison of agents mostly compares memory layers. We therefore compare memory layers under one shared harness and report complete agents as shipped, as a measure of how well they fit the benchmark's interface and not as a ranking.
+
+\section{Scope and Limitations}\label{sec:limitations}
+All runs use seed 42 and one occupational archetype. Scores describe a model together with its harness. The thresholds are fitted on one user model, so WMR is comparable across assistants under one user model and not across user models. The world's rules are a modeling choice: computing consequences by rules removes judge bias and hallucination from WMR and makes it exactly recomputable, but neither metric has been validated against human well-being. The UUS key is the simulated user's own answer, which varies between runs (supplement). The memory comparison reports a band of systems and not a ranking, and the agent systems are run as shipped. UUS measures how well an assistant models the simulated user and is not compared with human judgments. The supplement lists the simulator parameter copies and the known defects of the reference harness.
+
+\section{Conclusion}
+LongAgentEval evaluates a personal assistant by what its actions do to a simulated user over 30 days. Because the consequences of executed bookings are computed by explicit rules and both metrics are read from the log, no language-model judge rates the assistant, judge hallucination and bias do not enter WMR, and every score can be recomputed. The analysis of ten assistants shows what such a benchmark makes visible. Scores track how many bookings are executed, and the clearest failure is a grounding error: booking what the user asked for instead of what the world offers. Questionnaire agreement leaves headroom for assistants that learn their user. Seven memory systems in one shared harness are indistinguishable, and complete agent systems run as shipped mainly reveal how well they fit the benchmark's interface and how their memory is integrated, so they are not ranked.
+\section*{LLM Usage Statement}
+Language models are part of the evaluated system. They play the simulated users, act as the assistants, and serve as the model inside the memory systems and the shared harness (Sec.~\ref{sec:bench}). No language model rates an assistant: WMR is computed from the logged states by fixed rules, and UUS compares answers by exact match against the simulated user's own answers. Claude Code, OpenAI Codex and Kimi Code assisted with writing and revising the manuscript, with the analysis, figure and table scripts, and with the number checks against the result files. The authors reviewed the generated text, code and figures and are responsible for the content.
+% Authors: verify the tools and the extent of each use before submission.
+
+% ============================== REFERENCES ==============================
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{references}
+}
+\end{document}

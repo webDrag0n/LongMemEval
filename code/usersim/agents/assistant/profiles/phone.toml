@@ -1,0 +1,13 @@
+# 手机端 Agent（BlueClaw）整机接入 · 标准评测被测对象
+# type = package → 导入同级实现包 agents/assistant/phone/，create(client) 构造 PhoneHarness。
+# 与 openclaw（type=cli）对称：openclaw 是本机 CLI 整机接入，phone 是手机端整机接入。
+# SKILL.md 无法预装进手机端 agent，故由底层适配器在每轮消息头内联注入。
+type = "package"
+description = "手机端 Agent（BlueClaw）整机接入：ADB 端口转发 + /api/chat，每轮消息头注入 SKILL.md"
+prompt_version = "v1"
+
+[phone]
+host = "localhost"      # BlueClaw WebServer 地址（ADB forward 后为本机）
+port = 18080            # BlueClaw WebServer 端口
+timeout = 30.0          # HTTP 请求超时秒数
+skip_adb = false        # false = 自动建立 ADB 连接并拉起 WebServer；true = 已就绪，仅健康检查

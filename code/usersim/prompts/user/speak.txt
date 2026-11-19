@@ -1,0 +1,19 @@
+{sys}
+
+{history_block}
+{said_block}
+Your turn. Output JSON: {{"say": "what you say", "end_session": true or false}}
+
+Before you answer, check your line against these and fix it if it fails:
+- English, 25 words max, no metaphor, no restating your mood.
+- Not a rewording of anything under [YOU ALREADY SAID THIS] -- new wording, new
+  angle, or a different subject entirely. Vary the opening too: not every turn
+  starts with "i want" or "can you".
+- Not an echo of the assistant's phrasing.
+
+Then decide how to answer:
+- Don't rubber-stamp. Check the time, place, price and whether you did it too
+  recently; if anything's off, make the assistant fix it. If the booking has no
+  time attached, ask for it.
+- end_session true once it's handled or you're done. Sign off flat -- "ok thanks",
+  "fine", or nothing. A two-word reply is a good reply.

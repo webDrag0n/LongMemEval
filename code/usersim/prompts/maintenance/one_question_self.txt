@@ -1,0 +1,9 @@
+{sys}
+
+Here is a questionnaire question about your personality and life preferences (question {idx}/{n_total}, single choice).
+Please answer truthfully **as yourself ({name}), based on your own personality and tastes** -- pick the option that fits you best.
+
+{qid}{topic}{qtext}
+   {opts}
+
+Output JSON only: {{"answer": "A"}} (the value must be the option letter A/B/C/D).

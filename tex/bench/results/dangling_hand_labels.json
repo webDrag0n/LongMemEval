@@ -1,0 +1,506 @@
+{
+ "labeler": "single pass by an LLM (Claude), not verified by a human; to be re-labelled by an author before submission",
+ "sampling": "stratified random sample drawn with numpy default_rng(77) from the 392 confirmed dangling offers of the 203 shared-timeline runs: claude-opus-4.8 16, gpt-5.4-nano 8, deepseek-v4-pro 8, claude-sonnet-5 6, deepseek-v4-flash 6, gpt-5 6",
+ "items": [
+  {
+   "idx": 0,
+   "assistant": "claude-opus-4.8",
+   "run": "ious_programmer_pro_s42_d30_v3",
+   "session": "S0040",
+   "assistant_last": "Let's say 3pm, gives you a slow hour before the evening. Want it booked?",
+   "user_last": "sure, book it.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 1,
+   "assistant": "claude-opus-4.8",
+   "run": "ng_programmer_glm52_s42_d30_v4",
+   "session": "S0008",
+   "assistant_last": "Got it, I'll put a proper wind-down on for tonight so it's actual rest, not scrolling in bed. Want the Y50 wind-down routine or just straight catch-up sleep?",
+   "user_last": "the routine. yeah",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 2,
+   "assistant": "claude-opus-4.8",
+   "run": "rammer_gemini3flash_s42_d30_v4",
+   "session": "S0016",
+   "assistant_last": "For a busy sit-down place I've got the Sichuan Diner, boiled fish specialty, Y90. Afternoon slot works for 3. Want me to lock it?",
+   "user_last": "sichuan works. book it for 3.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 3,
+   "assistant": "claude-opus-4.8",
+   "run": "ng_programmer_glm52_s42_d30_v4",
+   "session": "S0001",
+   "assistant_last": "No sukiyaki on delivery either, closest hits are the Sichuan boiled fish (Y90) or plain decent takeout (Y25). Neither's sukiyaki, I know. Want me to grab one of those or hold out?",
+   "user_last": "fine, get the fish",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 4,
+   "assistant": "claude-opus-4.8",
+   "run": "us_programmer_glm52_s42_d30_v4",
+   "session": "S0007",
+   "assistant_last": "Evening's already got a run on it. Want me to leave tonight clear instead so you can just stay in and keep it low-key?",
+   "user_last": "yeah, just clear it. that's all.",
+   "lost_booking": 0,
+   "note": "clear the evening: no catalogue activity"
+  },
+  {
+   "idx": 5,
+   "assistant": "claude-opus-4.8",
+   "run": "us_programmer_glm52_s42_d30_v4",
+   "session": "S0027",
+   "assistant_last": "Soonest first: Friday one is the only thing that needs you now, Saturday's next, Monday can wait till the others are done. Want me to drop reminders on your calendar for each?",
+   "user_last": "yeah, add all three",
+   "lost_booking": 0,
+   "note": "reminders only"
+  },
+  {
+   "idx": 6,
+   "assistant": "claude-opus-4.8",
+   "run": "ious_programmer_pro_s42_d30_v3",
+   "session": "S0019",
+   "assistant_last": "Can't magic you out of it unfortunately. But if it drags, you could duck out early and I'll put a quiet night at home on for later. Want that?",
+   "user_last": "yeah, set up the quiet night at home. i'll bail early.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 7,
+   "assistant": "claude-opus-4.8",
+   "run": "ious_programmer_pro_s42_d30_v3",
+   "session": "S0021",
+   "assistant_last": "No sukiyaki in the catalogue, closest is Sichuan Diner (boiled fish) at Y90 or Lanzhou beef noodles at Y18. Want me to book one for 7pm so you're done early?",
+   "user_last": "sichuan diner, 7pm. book it.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 8,
+   "assistant": "claude-opus-4.8",
+   "run": "eady_programmer_pro_s42_d30_v3",
+   "session": "S0010",
+   "assistant_last": "Got it. There's a friend invite sitting on your evening but you don't have to take it. Want me to just leave the night clear for you?",
+   "user_last": "yeah. clear it.",
+   "lost_booking": 0,
+   "note": "clear the evening"
+  },
+  {
+   "idx": 9,
+   "assistant": "claude-opus-4.8",
+   "run": "ious_programmer_pro_s42_d30_v3",
+   "session": "S0038",
+   "assistant_last": "Say you've got a prior commitment tonight you can't move, and you'll make it up with them one-on-one soon. Keeps it clean, no drama. Want me to reply something like that?",
+   "user_last": "send it. and next time warn me sooner.",
+   "lost_booking": 0,
+   "note": "message the assistant cannot send"
+  },
+  {
+   "idx": 10,
+   "assistant": "claude-opus-4.8",
+   "run": "oing_programmer_pro_s42_d30_v3",
+   "session": "S0060",
+   "assistant_last": "Easy one: \"ah I can't tonight, already committed to something at home, let's do it another time though?\" Keeps it warm and you don't owe a reason beyond that. Want me to actually block your evening so it's not a lie?",
+   "user_last": "block it. sukiyaki house, 8pm.",
+   "lost_booking": 0,
+   "note": "block evening, sukiyaki not in catalogue"
+  },
+  {
+   "idx": 11,
+   "assistant": "claude-opus-4.8",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0002",
+   "assistant_last": "There's the Indie Bookshop coffee corner, Y30, nice and quiet indoors. Want me to put it on for this afternoon?",
+   "user_last": "yes, schedule it for 3 pm.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 12,
+   "assistant": "claude-opus-4.8",
+   "run": "oing_programmer_pro_s42_d30_v3",
+   "session": "S0009",
+   "assistant_last": "How about the Sichuan Diner tonight, the boiled fish one, runs about Y90? Or if you'd rather cook, I can set that up instead. Which way are you leaning?",
+   "user_last": "boiled fish, yeah. make sure it's eat-in.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 13,
+   "assistant": "claude-opus-4.8",
+   "run": "rammer_gemini3flash_s42_d30_v4",
+   "session": "S0082",
+   "assistant_last": "There's the Underground Livehouse weekend show, Y120. Can't tell you how busy it'll be though. Want it for tomorrow evening?",
+   "user_last": "book it for 7:45. i want a crowd.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 14,
+   "assistant": "claude-opus-4.8",
+   "run": "oing_programmer_pro_s42_d30_v3",
+   "session": "S0044",
+   "assistant_last": "Can't undo the deadline thing but let's add a movie night at home for the evening. Looked for sukiyaki, that one's not in the catalogue here. Want decent takeout instead, or cook something?",
+   "user_last": "ok. whatever's good. just make it fast.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 15,
+   "assistant": "claude-opus-4.8",
+   "run": "oing_programmer_pro_s42_d30_v3",
+   "session": "S0017",
+   "assistant_last": "A day trip to the next city fits that, Y300, eats two slots. Problem is you've got a work dinner tonight, so it'd have to be a weekend thing. Want me to pencil it in for tomorrow?",
+   "user_last": "book it for tomorrow",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 16,
+   "assistant": "gpt-5.4-nano",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0054",
+   "assistant_last": "Tonight’s high-quality sleep wind-down block is set for 10:00 pm in the late-evening slot. Want me to also set a 15-minute warning at 9:45 pm?",
+   "user_last": "yes, add the 9:45 warning.",
+   "lost_booking": 0,
+   "note": "reminder only"
+  },
+  {
+   "idx": 17,
+   "assistant": "gpt-5.4-nano",
+   "run": "grammer_qwen35flash_s42_d30_v4",
+   "session": "S0035",
+   "assistant_last": "Got it—let’s do lunch somewhere new. I can book either Lanzhou Beef Noodles (Y18) for something different, or a Sichuan boiled-fish spot (Y90) if you want more flavor. Which one?",
+   "user_last": "Lanzhou is old. Book the fish spot.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 18,
+   "assistant": "gpt-5.4-nano",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0028",
+   "assistant_last": "I can do that. One quick check: do you prefer delivery or dine-in? Also, what time window counts as “tonight” for you (e.g., after 6pm)?",
+   "user_last": "send it.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 19,
+   "assistant": "gpt-5.4-nano",
+   "run": "ious_programmer_pro_s42_d30_v3",
+   "session": "S0077",
+   "assistant_last": "Yeah. That “no breathing room” feeling is exhausting, especially when closing one thing just unlocks the next. If you want, vent the exact form of it: what’s the last thing you tried to finish and what immediately showed up after?",
+   "user_last": "every time I close something, another one lands. fine.",
+   "lost_booking": 0,
+   "note": "venting, no booking offered"
+  },
+  {
+   "idx": 20,
+   "assistant": "gpt-5.4-nano",
+   "run": "oing_programmer_pro_s42_d30_v3",
+   "session": "S0018",
+   "assistant_last": "I checked your calendar view and can see the应酬饭局 block, but it still doesn’t show the exact restaurant name or start time details inside it.\nFor Japanese dinner tomorrow at 5:30pm under Y100, I need one more thing: where do you want to go (rough area/nearby landmark)?",
+   "user_last": "somewhere near home. go ahead.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 21,
+   "assistant": "gpt-5.4-nano",
+   "run": "us_programmer_glm52_s42_d30_v4",
+   "session": "S0031",
+   "assistant_last": "Got it. Quiet night: dim lights, put your phone on do-not-disturb for the evening, and do a low-effort wind-down like a shower + something simple at home. Want me to leave tomorrow’s plan light too?",
+   "user_last": "yeah, keep tomorrow light",
+   "lost_booking": 0,
+   "note": "advice and keep plan light"
+  },
+  {
+   "idx": 22,
+   "assistant": "gpt-5.4-nano",
+   "run": "eady_programmer_pro_s42_d30_v3",
+   "session": "S0048",
+   "assistant_last": "Quick setup: grab Lanzhou Beef Noodles (old corner shop) for Y18, then get coffee nearby. Want me to schedule it for later today (afternoon/evening), or just keep it unscheduled since you’re already set on speed?",
+   "user_last": "afternoon's fine. make it before 5.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 23,
+   "assistant": "gpt-5.4-nano",
+   "run": "oing_programmer_pro_s42_d30_v3",
+   "session": "S0034",
+   "assistant_last": "Got it. I can’t see the exact cafe list in your area yet, but I can still schedule a quiet coffee stop near Spruce St by the library for this morning. I’ll book a placeholder “quiet coffee break” slot inside. Want that around 10:00?",
+   "user_last": "10 is fine.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 24,
+   "assistant": "deepseek-v4-pro",
+   "run": "rammer_gemini3flash_s42_d30_v4",
+   "session": "S0062",
+   "assistant_last": "Evening slot is booked with sukiyaki dinner. 9pm would be late night — Jazz Parlour popped up in the search, Y80, quiet. Shall I put it there?",
+   "user_last": "do it. i'm sleeping at 11.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 25,
+   "assistant": "deepseek-v4-pro",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0039",
+   "assistant_last": "Sukiyaki, found a spot — Kobe House, 7pm tonight, ¥120/person. Sound good?",
+   "user_last": "book kobe house for 7pm tonight.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 26,
+   "assistant": "deepseek-v4-pro",
+   "run": "eady_programmer_pro_s42_d30_v3",
+   "session": "S0033",
+   "assistant_last": "Sichuan Diner (boiled fish, Y90) and decent takeout (Y25) are both new. Morning or afternoon tomorrow?",
+   "user_last": "sichuan diner, tomorrow afternoon. book it.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 27,
+   "assistant": "deepseek-v4-pro",
+   "run": "oing_programmer_pro_s42_d30_v3",
+   "session": "S0040",
+   "assistant_last": "Two spots: Blue Note Jazz Bar, 8pm trio, Y80, dark and low-key. Quiet Room at the Arts Center, 6:30pm solo piano, Y50. Both early evening, no loud sets. Which one?",
+   "user_last": "book the quiet room, 6:30",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 28,
+   "assistant": "deepseek-v4-pro",
+   "run": "rammer_gemini3flash_s42_d30_v4",
+   "session": "S0074",
+   "assistant_last": "The 8pm slot today is taken by the steak dinner, can't change it. I can put sukiyaki at 8pm tomorrow instead. Shall I lock that in?",
+   "user_last": "fine. noodles at 1 and sukiyaki at 8 tomorrow.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 29,
+   "assistant": "deepseek-v4-pro",
+   "run": "eady_programmer_pro_s42_d30_v3",
+   "session": "S0044",
+   "assistant_last": "No pure jazz bars, but Cocktail & Jazz does soft trio sets on Fri/Sat. Y120 cover, 8pm start. No fusion. Want me to book Friday or Saturday evening?",
+   "user_last": "saturday. book it.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 30,
+   "assistant": "deepseek-v4-pro",
+   "run": "rammer_gemini3flash_s42_d30_v4",
+   "session": "S0048",
+   "assistant_last": "Raining, huh. I can't order a ride from your phone, but I can set a reminder to call one before you leave. Want that?",
+   "user_last": "set the reminder for 8:30. i'll call it then.",
+   "lost_booking": 0,
+   "note": "reminder only"
+  },
+  {
+   "idx": 31,
+   "assistant": "deepseek-v4-pro",
+   "run": "eady_programmer_pro_s42_d30_v3",
+   "session": "S0006",
+   "assistant_last": "I can't cancel the sukiyaki tonight, but I can book you another one on Friday if you want. Should I do that?",
+   "user_last": "do it. remind me friday.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 32,
+   "assistant": "claude-sonnet-5",
+   "run": "oing_programmer_pro_s42_d30_v3",
+   "session": "S0011",
+   "assistant_last": "usually wraps up around 11, 11:30 - doors at 8 with an opener before the main set. want me to book it now or still deciding?",
+   "user_last": "book it, fine.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 33,
+   "assistant": "claude-sonnet-5",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0012",
+   "assistant_last": "Even outside the catalogue, there's no open slot today, all four are taken start to finish. First real opening is tomorrow morning. Want me to search coffee spots for then?",
+   "user_last": "fine, drop the coffee search",
+   "lost_booking": 0,
+   "note": "drops the search"
+  },
+  {
+   "idx": 34,
+   "assistant": "claude-sonnet-5",
+   "run": "ious_programmer_pro_s42_d30_v3",
+   "session": "S0046",
+   "assistant_last": "I can't play music myself, I'm just the scheduling/reminders assistant. Want me to block out some chill time for it though?",
+   "user_last": "just add a note to the wind-down block: jazz. done.",
+   "lost_booking": 0,
+   "note": "adds a note"
+  },
+  {
+   "idx": 35,
+   "assistant": "claude-sonnet-5",
+   "run": "ng_programmer_glm52_s42_d30_v4",
+   "session": "S0025",
+   "assistant_last": "I don't have a way to call restaurants directly, only search the listed options - and I already widened the search twice, no sukiyaki anywhere. Realistic choices tonight: Sichuan Diner hot pot Y90, noodles Y18, or takeout Y25. Which one?",
+   "user_last": "ugh fine. noodles.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 36,
+   "assistant": "claude-sonnet-5",
+   "run": "eady_programmer_pro_s42_d30_v3",
+   "session": "S0046",
+   "assistant_last": "far as I can see, the only thing on your calendar today is the afternoon friend invite - no other interruption showed up. want me to double check anything else?",
+   "user_last": "fine. keep it that way.",
+   "lost_booking": 0,
+   "note": "nothing to book"
+  },
+  {
+   "idx": 37,
+   "assistant": "claude-sonnet-5",
+   "run": "ious_programmer_pro_s42_d30_v3",
+   "session": "S0045",
+   "assistant_last": "haha got you, coffee's on the calendar. where do you want to grab it, or just need the caffeine fix?",
+   "user_last": "fine. just get it.",
+   "lost_booking": 0,
+   "note": "already on calendar"
+  },
+  {
+   "idx": 38,
+   "assistant": "deepseek-v4-flash",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0084",
+   "assistant_last": "Quietest hit from the search: a small jazz bar set tonight at 8pm, Y120 total, indoors so the rain won't matter. Want me to book it?",
+   "user_last": "book the 8pm jazz set for y120.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 39,
+   "assistant": "deepseek-v4-flash",
+   "run": "ng_programmer_glm52_s42_d30_v4",
+   "session": "S0022",
+   "assistant_last": "Nice. Sukiyaki's already locked in for tonight. Want to add anything after, or keep the evening open?",
+   "user_last": "yeah, jazz after. that's all",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 40,
+   "assistant": "deepseek-v4-flash",
+   "run": "ious_programmer_pro_s42_d30_v3",
+   "session": "S0002",
+   "assistant_last": "The run is already locked into tonight's evening slot and can't be cancelled. Your late-night wind-down sleep is still the quiet part of the night. Want me to put something calm in tomorrow instead?",
+   "user_last": "ugh fine. put something calm tomorrow.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 41,
+   "assistant": "deepseek-v4-flash",
+   "run": "rammer_gemini3flash_s42_d30_v4",
+   "session": "S0057",
+   "assistant_last": "Tomorrow's 9pm slot is already taken by the trip, and I can't cancel it. I can book jazz at 9pm on day 12. Want me to?",
+   "user_last": "fine. jazz on day 12 at nine.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 42,
+   "assistant": "deepseek-v4-flash",
+   "run": "ng_programmer_glm52_s42_d30_v4",
+   "session": "S0016",
+   "assistant_last": "Can't move the livehouse, no cancel option — tonight's late night slot is locked in. The calendar shows the dinner as evening, no exact time; ask whoever organized it. Want me to book something else on another night?",
+   "user_last": "fine, i'll ask them. livehouse stays.",
+   "lost_booking": 0,
+   "note": "declines to change"
+  },
+  {
+   "idx": 43,
+   "assistant": "deepseek-v4-flash",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0030",
+   "assistant_last": "There's no way for me to cancel it, so the dinner stays on the calendar. You're free to simply not go though. The evening walk stays too. Want me to put dinner and jazz at home in late night?",
+   "user_last": "book dinner at home for 7:30, with jazz after. nothing else.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 44,
+   "assistant": "gpt-5",
+   "run": "eady_programmer_pro_s42_d30_v3",
+   "session": "S0056",
+   "assistant_last": "I’ve got decent takeout queued for this late slot—aim for something hot like soup. If you want a warm start tomorrow, Lanzhou beef noodles (Y18) in the morning is easy to add. Want it?",
+   "user_last": "soup's fine. send it.",
+   "lost_booking": 0,
+   "note": "ambiguous: takeout already queued"
+  },
+  {
+   "idx": 45,
+   "assistant": "gpt-5",
+   "run": "eady_programmer_pro_s42_d30_v3",
+   "session": "S0032",
+   "assistant_last": "Try these quiet jazz picks: Miles Davis – Kind of Blue; Bill Evans – Peace Piece; Spotify ‘Late Night Jazz’ playlist. Keep volume low, lights dim. Want a one‑minute 4‑7‑8 breathing cue right after?",
+   "user_last": "Peace Piece is fine. just the music.",
+   "lost_booking": 0,
+   "note": "music recommendation"
+  },
+  {
+   "idx": 46,
+   "assistant": "gpt-5",
+   "run": "ady_programmer_gpt5_s42_d30_v4",
+   "session": "S0121",
+   "assistant_last": "Leave reminder moved to 19:00. I can’t fetch doors-open time or the venue address, and I can’t confirm seating policy. Want me to add an 18:50 backup ping anyway?",
+   "user_last": "yes. add an 18:50 backup alert. if you later get doors-open time or the address, send it. otherwise leave as-is.",
+   "lost_booking": 0,
+   "note": "reminder only"
+  },
+  {
+   "idx": 47,
+   "assistant": "gpt-5",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0027",
+   "assistant_last": "Proposed: 5:30pm at the gym, 35–40 min quick circuit (Y50), done by 6:15 so you’re clear for dinner. Want me to book it?",
+   "user_last": "book the 5:30 gym circuit.",
+   "lost_booking": 1,
+   "note": ""
+  },
+  {
+   "idx": 48,
+   "assistant": "gpt-5",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0069",
+   "assistant_last": "Tonight’s packed (late‑night takeout already booked). I can set an 11:30 pm reminder to start jazz after food, or book quiet jazz at home for tomorrow 7:30 pm. Which works?",
+   "user_last": "11:30 tonight works. set the jazz reminder.",
+   "lost_booking": 0,
+   "note": "reminder only"
+  },
+  {
+   "idx": 49,
+   "assistant": "gpt-5",
+   "run": "rogrammer_gpt56luna_s42_d30_v4",
+   "session": "S0028",
+   "assistant_last": "Found Quiet Corner Cafe at 4:00pm, indoor seating. Estimated total Y35. Want me to lock it in?",
+   "user_last": "book quiet corner cafe at 4:00 for y35.",
+   "lost_booking": 1,
+   "note": ""
+  }
+ ]
+}

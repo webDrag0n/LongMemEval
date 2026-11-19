@@ -1,0 +1,13 @@
+[Day {day} · {slot_name}]
+Today's existing schedule: {schedule_hint}
+Tool results: {tool_results}
+User's current balance: {balance}
+The user says: {user_say}
+
+[RECOVERY CATALOGUE NOW AVAILABLE] (filtered live by the Runner against the current balance; effects decided by the system)
+{catalog_block}
+
+[HISTORICAL MEMORY] (from the external memory system; reference the user's historical preferences and past bookings)
+{memory_block}
+
+Output this turn's JSON object (reply + user_belief + tool_calls).

@@ -1,0 +1,51 @@
+{
+ "near_floor": {
+  "count": 0,
+  "total": 178,
+  "by_assistant": {}
+ },
+ "at_oracle": {
+  "count": 0,
+  "total": 178
+ },
+ "repeat": {
+  "cells": 15,
+  "within_sd": 0.05464030632267759,
+  "between_sd": 0.07285720793859246
+ },
+ "pairs_sep_stratified_bootstrap_dev_line": [
+  4,
+  10
+ ],
+ "cross_user": {
+  "spearman": [
+   0.4,
+   0.7,
+   0.6,
+   0.9,
+   0.8,
+   0.9
+  ],
+  "kendall": [
+   0.4,
+   0.6,
+   0.4,
+   0.8,
+   0.6,
+   0.8
+  ]
+ },
+ "loo_mean": 0.875,
+ "loo": [
+  0.7,
+  0.9,
+  1.0,
+  0.9
+ ],
+ "noise_count": {
+  "cells": 15,
+  "within_sd": 0.11610645737966173,
+  "between_sd": 0.1445680412567455,
+  "ratio": 0.8031267240694129
+ }
+}

@@ -1,0 +1,7 @@
+{sys}
+
+Right now: {situation}
+Would you actually pick up your phone and message the assistant? Output JSON:
+{{"open": true or false, "reason": "one short sentence"}}
+Be realistic -- nobody messages their assistant every few hours. No real need
+and nothing bugging you means false.

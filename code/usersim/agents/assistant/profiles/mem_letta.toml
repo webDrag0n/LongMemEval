@@ -1,0 +1,11 @@
+# 记忆系统对比 harness · letta/memgpt（需 Letta server，docker 起）
+# type=package → agents/assistant/memory_harness/，create(client, spec=spec) 构造
+# [mem] system 选记忆 adapter（见 memory_harness/adapters/）
+# server 不可达时 adapter 自动降级 nomem；LETTA_SERVER_URL env 覆盖地址
+type = "package"
+prompt_version = "v3-mem"
+description = "记忆系统对比 harness（Letta/MemGPT，需 server）"
+impl = "memory_harness"
+
+[mem]
+system = "letta"

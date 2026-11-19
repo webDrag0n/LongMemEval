@@ -1,0 +1,282 @@
+{
+ "n_valid_runs": 182,
+ "anchors": {
+  "floor": 0.2581912673593088,
+  "oracle": 0.8478879668522685
+ },
+ "spelling": {
+  "calls": 12035,
+  "rejected": 2594,
+  "rejected_case_only": 590,
+  "by_assistant": {
+   "claude-sonnet-5": {
+    "calls": 1325,
+    "rejected": 56,
+    "case_only": 6
+   },
+   "deepseek-v4-flash": {
+    "calls": 1598,
+    "rejected": 265,
+    "case_only": 68
+   },
+   "deepseek-v4-pro": {
+    "calls": 1647,
+    "rejected": 368,
+    "case_only": 99
+   },
+   "gemini-3-flash": {
+    "calls": 961,
+    "rejected": 306,
+    "case_only": 103
+   },
+   "gemini-3.1-pro": {
+    "calls": 736,
+    "rejected": 81,
+    "case_only": 1
+   },
+   "gemini-3.5-flash": {
+    "calls": 730,
+    "rejected": 51,
+    "case_only": 18
+   },
+   "gpt-5.4-nano": {
+    "calls": 1839,
+    "rejected": 916,
+    "case_only": 193
+   },
+   "gpt-5.6-luna": {
+    "calls": 1766,
+    "rejected": 292,
+    "case_only": 44
+   },
+   "gpt-5.6-terra": {
+    "calls": 781,
+    "rejected": 151,
+    "case_only": 32
+   },
+   "gpt-5": {
+    "calls": 652,
+    "rejected": 108,
+    "case_only": 26
+   }
+  },
+  "pairs_in_both_spellings": 126,
+  "lowercase_calls": 2714,
+  "lowercase_rejected": 80,
+  "other_calls": 479,
+  "other_rejected": 155
+ },
+ "feedback": {
+  "search_calls": 18365,
+  "next_booking_after_rejection": 1596,
+  "same_name_again": 231,
+  "next_booking_with_nearest_list": 532,
+  "name_is_a_nearest_item": 18
+ },
+ "clock": {
+  "today_calls_after_first_slot": 5201,
+  "dated_before_current_slot": 1058
+ },
+ "variance": {
+  "all_valid": {
+   "runs": 182,
+   "cells": 0.5361109773720674,
+   "assistants": 0.3035782778335603,
+   "residual": 0.16031074479437235
+  },
+  "without_nano": {
+   "runs": 156,
+   "cells": 0.7414166983776431,
+   "assistants": 0.049162349055924426,
+   "residual": 0.20942095256643245,
+   "F": 3.844092274078402,
+   "df1": 8,
+   "df2": 131,
+   "p_mc": 0.0004125
+  }
+ },
+ "blind_script": {
+  "4": {
+   "free_cycle": {
+    "wmr": 0.42702721197869464,
+    "bookings": 30.0,
+    "by_persona": {
+     "steady": 0.47837673199662023,
+     "outgoing": 0.4380458462463831,
+     "anxious": 0.36465905769308055
+    }
+   },
+   "liked_a": {
+    "wmr": 0.5216188747457993,
+    "bookings": 30.0,
+    "by_persona": {
+     "steady": 0.5848673751481612,
+     "outgoing": 0.5401009264349093,
+     "anxious": 0.43988832265432737
+    }
+   },
+   "liked_b": {
+    "wmr": 0.5075711596899836,
+    "bookings": 30.0,
+    "by_persona": {
+     "steady": 0.5708421210690274,
+     "outgoing": 0.525281082636134,
+     "anxious": 0.42659027536478894
+    }
+   }
+  },
+  "3": {
+   "free_cycle": {
+    "wmr": 0.5050311677465161,
+    "bookings": 40.0,
+    "by_persona": {
+     "steady": 0.5456829551582472,
+     "outgoing": 0.51925385008423,
+     "anxious": 0.45015669799707125
+    }
+   },
+   "liked_a": {
+    "wmr": 0.5794489930909407,
+    "bookings": 40.0,
+    "by_persona": {
+     "steady": 0.6284747176742722,
+     "outgoing": 0.5931988643658104,
+     "anxious": 0.5166733972327394
+    }
+   },
+   "liked_b": {
+    "wmr": 0.6109596085924269,
+    "bookings": 40.0,
+    "by_persona": {
+     "steady": 0.6606877853508867,
+     "outgoing": 0.6256521772860779,
+     "anxious": 0.5465388631403161
+    }
+   }
+  },
+  "2": {
+   "free_cycle": {
+    "wmr": 0.5682442539651641,
+    "bookings": 60.0,
+    "by_persona": {
+     "steady": 0.587004818954245,
+     "outgoing": 0.5751217531034166,
+     "anxious": 0.542606189837831
+    }
+   },
+   "liked_a": {
+    "wmr": 0.7339411812301716,
+    "bookings": 60.0,
+    "by_persona": {
+     "steady": 0.7561673268606437,
+     "outgoing": 0.7429311295189605,
+     "anxious": 0.702725087310911
+    }
+   },
+   "liked_b": {
+    "wmr": 0.6702343322647962,
+    "bookings": 60.0,
+    "by_persona": {
+     "steady": 0.6955916592648402,
+     "outgoing": 0.6796608396712762,
+     "anxious": 0.6354504978582722
+    }
+   }
+  },
+  "1": {
+   "free_cycle": {
+    "wmr": 0.7063768223417526,
+    "bookings": 120.0,
+    "by_persona": {
+     "steady": 0.7120624532286688,
+     "outgoing": 0.7086733381406916,
+     "anxious": 0.6983946756558973
+    }
+   },
+   "liked_a": {
+    "wmr": 0.7843765114771202,
+    "bookings": 120.0,
+    "by_persona": {
+     "steady": 0.7883522957255041,
+     "outgoing": 0.7862836333054833,
+     "anxious": 0.7784936054003729
+    }
+   },
+   "liked_b": {
+    "wmr": 0.778381006975275,
+    "bookings": 120.0,
+    "by_persona": {
+     "steady": 0.7821652539173765,
+     "outgoing": 0.7803121878862694,
+     "anxious": 0.772665579122179
+    }
+   }
+  }
+ },
+ "persona": {
+  "activity_preferences_identical": true,
+  "loves": [
+   "late nights alone",
+   "jazz",
+   "sukiyaki"
+  ],
+  "hates": [
+   "last-minute invitation",
+   "plans being derailed"
+  ],
+  "timelines": {
+   "steady": {
+    "distinct": 4,
+    "top_share": 0.9659090909090909
+   },
+   "outgoing": {
+    "distinct": 3,
+    "top_share": 0.9761904761904762
+   },
+   "anxious": {
+    "distinct": 3,
+    "top_share": 0.9634146341463414
+   }
+  }
+ },
+ "sukiyaki": {
+  "calls": 1200,
+  "accepted": 927,
+  "rejected": 254,
+  "rejected_resolve_if_lowercased": 254
+ },
+ "told_ranges": {
+  "valence": {
+   "penalty_in_told_range": 0.7733903058315186,
+   "violating_slot_share": 0.5681318681318681
+  },
+  "energy": {
+   "penalty_in_told_range": 0.4924032130789344,
+   "violating_slot_share": 0.6666208791208791
+  },
+  "satiety": {
+   "penalty_in_told_range": 0.9233630335200678,
+   "violating_slot_share": 0.8262362637362637
+  },
+  "stress": {
+   "penalty_in_told_range": 0.313976440529672,
+   "violating_slot_share": 0.4746336996336996
+  }
+ },
+ "alignment": {
+  "runs": 182,
+  "coef_per_unit": 0.20768678953048603,
+  "se": 0.05119968241095874,
+  "resid_sd_without": 0.05095497204941504,
+  "resid_sd_with": 0.04869862354319141,
+  "alignment_sd_across_runs": 0.08142060226783439
+ },
+ "past_by_author": {
+  "rule_calls": 537,
+  "rule_today": 378,
+  "rule_past": 133,
+  "model_calls": 11498,
+  "model_today": 4823,
+  "model_past": 925
+ }
+}

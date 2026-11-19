@@ -1,0 +1,326 @@
+\input{paper-header}
+\begin{document}
+\maketitlesupplementary
+\appendix
+\section{Detailed Results}
+\subsection{All assistants}
+Table~\ref{tab:benchall} gives the score of every assistant under each user model, including the GPT-5.6-Luna user model (Lun), for the assistants run under all four main user models and for the others. Parentheses mark cells in which some personas are missing; the mean of the available runs is shown. A dash marks no valid run. gpt-5 and gpt-5.6-terra appear under the DeepSeek-V4-Pro, GPT-5.6-Luna and GPT-5 user models only. Their runs under the Gemini-3-Flash, GLM-5.2 and Qwen3.5-Flash user models returned the fixed fallback reply for every assistant turn and are excluded. A run with gpt-5.4-nano as the user model opens only a few sessions, far fewer than the median of the other user models, and is excluded.
+
+A run is also invalid when its assistant answered with the fallback reply only (gpt-5 and gpt-5.6-terra under three user models) or when a user-model call returned an access error (claude-sonnet-5). Valid runs that differ from the shared external timeline, because the assistant planned a multi-day series, are not scored.
+
+Four of the six pairs among the four close assistants separate. Three involve deepseek-v4-pro, which scores below gpt-5.6-luna ($0.073$, interval $[+0.024,+0.125]$, 9 of 12 cells), claude-sonnet-5 ($0.040$, $[+0.013,+0.069]$, 10 of 12 cells, sign test $p=0.039$) and gemini-3-flash ($0.024$, $[+0.007,+0.040]$, 9 of 12 cells). The fourth is gpt-5.6-luna over gemini-3-flash ($0.049$, $[+0.002,+0.099]$, 7 of 12 cells). The intervals are bootstrap intervals over the 12 cells and are not corrected for the ten comparisons.
+\begin{table}[t]\centering\small
+\caption{WMR with frozen thresholds for all assistants, by user model. Each cell is the mean over the three personas; Mean over runs is the mean over all of the assistant's runs.}
+\label{tab:benchall}
+\setlength{\tabcolsep}{2.5pt}\footnotesize
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrrr}\toprule
+Assistant & DS-Pro & Gem-3F & GLM-5.2 & Qwen & Lun & Runs & Mean over runs \\\midrule
+gpt-5 & 0.59 & -- & -- & -- & 0.70 & 6 & 0.64 \\
+gpt-5.6-terra & 0.60 & -- & -- & -- & 0.66 & 6 & 0.63 \\
+gpt-5.6-luna & 0.55 & 0.76 & 0.58 & 0.41 & 0.64 & 23 & 0.57 \\
+deepseek-v4-flash & 0.56 & 0.65 & (0.53) & 0.40 & 0.63 & 23 & 0.56 \\
+gemini-3.1-pro & (0.58) & 0.65 & (0.59) & 0.42 & -- & 10 & 0.55 \\
+gemini-3.5-flash & 0.59 & (0.66) & 0.58 & 0.39 & -- & 11 & 0.55 \\
+claude-sonnet-5 & 0.51 & 0.66 & 0.56 & 0.44 & 0.61 & 24 & 0.54 \\
+gemini-3-flash & 0.55 & 0.63 & 0.53 & 0.38 & -- & 15 & 0.53 \\
+deepseek-v4-pro & 0.50 & 0.64 & 0.50 & 0.35 & 0.60 & 27 & 0.51 \\
+gpt-5.4-nano & 0.35 & 0.45 & 0.33 & 0.29 & 0.43 & 23 & 0.37 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\subsection{Assistant effects}
+Table~\ref{tab:effects} lists the assistant effects of the additive model of the main text, relative to the mean of the five comparable assistants, together with the booking measures behind them. The model has one effect per assistant and one per (user model, persona) cell and is fitted to all valid runs. The booking-adjusted column adds the number of executed bookings as a covariate; an effect near zero there means that how many bookings the assistant gets executed explains its position.
+\begin{table*}[t]\centering\small
+\caption{Assistant effects on WMR (one effect per assistant and one per (user model, persona) cell, fitted to all valid runs), relative to the mean of the five comparable assistants, with booking measures.}
+\label{tab:effects}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{lrrrrrrrr}\toprule
+Assistant & Runs & WMR & Effect [95\% CI] & After bookings & Exec./run & Exec. share & No such act. & No booking sessions \\\midrule
+gpt-5 & 7 & 0.663 & $+0.097$ $[+0.054,+0.139]$ & $+0.011$ & 66.3 & 71.2\% & 16.6\% & 34.2\% \\
+gpt-5.6-terra & 8 & 0.674 & $+0.086$ $[+0.045,+0.126]$ & $+0.014$ & 70.5 & 72.2\% & 19.3\% & 46.4\% \\
+gpt-5.6-luna & 25 & 0.591 & $+0.067$ $[+0.048,+0.086]$ & $+0.037$ & 49.9 & 70.7\% & 16.5\% & 42.1\% \\
+gemini-3.5-flash & 11 & 0.546 & $+0.061$ $[+0.027,+0.095]$ & $+0.016$ & 48.3 & 83.8\% & 7.7\% & 30.0\% \\
+gemini-3.1-pro & 10 & 0.555 & $+0.058$ $[+0.022,+0.094]$ & $+0.016$ & 51.0 & 81.1\% & 11.1\% & 31.3\% \\
+deepseek-v4-flash & 24 & 0.567 & $+0.051$ $[+0.027,+0.075]$ & $+0.020$ & 47.7 & 73.6\% & 16.9\% & 33.3\% \\
+gemini-3-flash & 15 & 0.529 & $+0.034$ $[+0.010,+0.058]$ & $+0.032$ & 39.0 & 60.9\% & 31.8\% & 30.9\% \\
+claude-sonnet-5 & 24 & 0.536 & $+0.030$ $[+0.011,+0.050]$ & $-0.010$ & 47.2 & 85.6\% & 4.2\% & 35.6\% \\
+deepseek-v4-pro & 28 & 0.522 & $+0.010$ $[-0.009,+0.028]$ & $+0.012$ & 39.8 & 67.6\% & 22.3\% & 40.0\% \\
+gpt-5.4-nano & 26 & 0.397 & $-0.141$ $[-0.160,-0.121]$ & $-0.071$ & 31.0 & 43.8\% & 49.8\% & 59.7\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+In the model fitted to all runs, 12 of 45 pairwise contrasts are significant after a Holm correction. Nine involve gpt-5.4-nano, and three place deepseek-v4-pro below gpt-5 ($-0.087$), gpt-5.6-terra ($-0.076$) and gpt-5.6-luna ($-0.058$). None of the 28 contrasts among the other eight assistants is significant. Among the five comparable assistants, gpt-5.4-nano scores below each of the other four in 11 or 12 of the 12 (user model, persona) cells, by $0.14$ to $0.22$ on average, with intervals that exclude zero.
+
+Table~\ref{tab:behavior} gives the booking outcomes and session behavior behind these effects over all valid runs: mean WMR, executed bookings and booking calls per run, the executed and no-such-activity shares of calls, catalogue searches per run, the share of sessions without a booking call, and offers left unanswered per run. The share executed ranges from $85.6$\% (claude-sonnet-5) to $43.8$\% (gpt-5.4-nano). In every assistant 92\% to 98\% of the rejected names reuse words from the user's own turns.
+\begin{table*}[t]\centering\small
+\caption{Booking and session behavior per assistant over all valid runs. Exec./run and Calls/run are per run; Exec.\ share and No such act.\ are shares of booking calls; Sessions w/o booking is the share of sessions with at least one assistant turn that contain no booking call; Unanswered and Accepted are offers per run: a session ends on the user's reply to an assistant question with no booking call, and the reply is an acceptance.}
+\label{tab:behavior}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{lrrrrrrrrrr}\toprule
+Assistant & Runs & WMR & Exec./run & Calls/run & Exec. share & No such act. & Search/run & Sessions w/o booking & Unanswered/run & Accepted/run \\\midrule
+gpt-5 & 7 & 0.663 & 66.3 & 93.1 & 71.2\% & 16.6\% & 68.9 & 34.2\% & 8.43 & 3.43 \\
+gpt-5.6-terra & 8 & 0.674 & 70.5 & 97.6 & 72.2\% & 19.3\% & 146.2 & 46.4\% & 0.00 & 0.00 \\
+gpt-5.6-luna & 25 & 0.591 & 49.9 & 70.6 & 70.7\% & 16.5\% & 246.6 & 42.1\% & 0.24 & 0.20 \\
+gemini-3.5-flash & 11 & 0.546 & 48.3 & 57.6 & 83.8\% & 7.7\% & 57.1 & 30.0\% & 0.64 & 0.27 \\
+gemini-3.1-pro & 10 & 0.555 & 51.0 & 62.9 & 81.1\% & 11.1\% & 77.8 & 31.3\% & 0.90 & 0.50 \\
+deepseek-v4-flash & 24 & 0.567 & 47.7 & 64.8 & 73.6\% & 16.9\% & 61.7 & 33.3\% & 3.92 & 1.38 \\
+gemini-3-flash & 15 & 0.529 & 39.0 & 64.1 & 60.9\% & 31.8\% & 127.6 & 30.9\% & 0.33 & 0.13 \\
+claude-sonnet-5 & 24 & 0.536 & 47.2 & 55.2 & 85.6\% & 4.2\% & 75.6 & 35.6\% & 4.33 & 1.17 \\
+deepseek-v4-pro & 28 & 0.522 & 39.8 & 58.8 & 67.6\% & 22.3\% & 63.1 & 40.0\% & 5.96 & 2.14 \\
+gpt-5.4-nano & 26 & 0.397 & 31.0 & 70.7 & 43.8\% & 49.8\% & 73.2 & 59.7\% & 10.58 & 3.27 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+Table~\ref{tab:behavior_dsline} restricts the same measures to the DeepSeek-V4-Pro user model, which removes differences in the mix of user models.
+\begin{table*}[t]\centering\small
+\caption{Booking and session behavior per assistant for the DeepSeek-V4-Pro user model only. Sessions w/o booking here counts every session, with or without an assistant turn.}
+\label{tab:behavior_dsline}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{lrrrrrrrrrr}\toprule
+Assistant & Runs & WMR & Exec./run & Calls/run & Exec. share & No such act. & Search/run & Sessions w/o booking & Unanswered/run & Accepted/run \\\midrule
+gpt-5 & 3 & 0.585 & 52.3 & 64.0 & 81.8\% & 7.8\% & 9.7 & 26.4\% & 4.33 & 1.00 \\
+gpt-5.6-terra & 3 & 0.597 & 42.0 & 52.0 & 80.8\% & 7.7\% & 24.7 & 31.4\% & 0.00 & 0.00 \\
+gpt-5.6-luna & 11 & 0.545 & 36.3 & 48.2 & 75.3\% & 5.5\% & 48.3 & 37.1\% & 0.09 & 0.09 \\
+gemini-3.5-flash & 3 & 0.591 & 42.0 & 50.7 & 82.9\% & 6.6\% & 22.7 & 31.9\% & 0.00 & 0.00 \\
+gemini-3.1-pro & 2 & 0.580 & 38.5 & 47.0 & 81.9\% & 8.5\% & 27.5 & 34.5\% & 0.00 & 0.00 \\
+deepseek-v4-flash & 12 & 0.561 & 41.2 & 51.3 & 80.2\% & 8.4\% & 20.7 & 34.1\% & 3.42 & 1.00 \\
+gemini-3-flash & 6 & 0.549 & 34.5 & 50.2 & 68.8\% & 23.9\% & 45.5 & 37.1\% & 0.33 & 0.00 \\
+claude-sonnet-5 & 12 & 0.505 & 40.8 & 49.2 & 82.9\% & 5.9\% & 36.0 & 36.9\% & 3.25 & 0.83 \\
+deepseek-v4-pro & 15 & 0.503 & 33.3 & 45.3 & 73.6\% & 13.5\% & 27.0 & 43.0\% & 5.20 & 1.53 \\
+gpt-5.4-nano & 11 & 0.354 & 24.8 & 36.8 & 67.4\% & 20.2\% & 23.0 & 65.8\% & 10.73 & 2.18 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+Table~\ref{tab:channels} splits each assistant's score into the three channels: the difference from the mean of the nine assistants other than gpt-5.4-nano, after removing (user model, persona) effects, on the affect score, on the energy score and on the satiety score, and their mean.
+\begin{table}[t]\centering\small
+\caption{Each assistant's difference from the mean of the nine assistants other than gpt-5.4-nano, per channel and on average, after removing (user model, persona) effects.}
+\label{tab:channels}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrr}\toprule
+Assistant & Affect & Energy & Satiety & Mean \\\midrule
+gpt-5 & $+0.095$ & $+0.023$ & $+0.013$ & $+0.044$ \\
+gpt-5.6-terra & $+0.024$ & $+0.071$ & $+0.002$ & $+0.032$ \\
+gpt-5.6-luna & $-0.028$ & $+0.100$ & $-0.011$ & $+0.020$ \\
+gemini-3.5-flash & $+0.055$ & $-0.010$ & $+0.010$ & $+0.018$ \\
+gemini-3.1-pro & $+0.059$ & $-0.025$ & $+0.010$ & $+0.015$ \\
+deepseek-v4-flash & $+0.035$ & $-0.031$ & $+0.011$ & $+0.005$ \\
+gemini-3-flash & $-0.027$ & $+0.001$ & $-0.004$ & $-0.010$ \\
+claude-sonnet-5 & $-0.008$ & $-0.037$ & $-0.001$ & $-0.015$ \\
+deepseek-v4-pro & $-0.057$ & $-0.045$ & $-0.008$ & $-0.037$ \\
+gpt-5.4-nano & $-0.392$ & $-0.129$ & $-0.020$ & $-0.180$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+Table~\ref{tab:rulepath} shows the bookings made by the harness's own rule, which books a recovery activity when the model books nothing, per run and as a share of executed bookings. It also shows the mean energy and stress change per executed booking and the share of rest bookings. gpt-5.6-terra and gpt-5.6-luna gain more energy than the other assistants ($+0.07$ and $+0.10$ above the mean of the other assistants), $0.08$ and $0.09$ per booking against $0.03$ to $0.06$ for the other assistants, because $42$\% to $46$\% of their bookings are rest, against $19$\% to $29$\% for the others. Executed bookings lower stress by $0.054$ to $0.062$ on average for every assistant, so the affect channel mainly counts how many bookings run; the effect depends on the activity, and it is zero for ``upgrade a meal'' and $-0.10$ for ``unwind with music''. Assistants differ little on satiety (at most $0.02$), because the world schedules routine meals itself. The harness's recovery rule produces $15.3$\% of gpt-5.4-nano's executed bookings, against $1$\% to $6.5$\% for the others, and only $9.2$\% of nano's rejected bookings follow a catalogue search in the same session.
+\begin{table}[t]\centering\small
+\caption{Bookings made by the harness's own rule and the effects that executed bookings deliver: rule bookings per run and as a share of executed bookings, the mean energy and stress change per executed booking, and the share of rest bookings.}
+\label{tab:rulepath}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Assistant & Rule-path/run & Rule-path share & Energy per booking & Stress per booking & ``Rest'' share \\\midrule
+gpt-5 & 0.71 & 1.1\% & $+0.055$ & $-0.055$ & 28.9\% \\
+gpt-5.6-terra & 1.25 & 1.8\% & $+0.082$ & $-0.058$ & 42.2\% \\
+gpt-5.6-luna & 1.84 & 3.7\% & $+0.090$ & $-0.059$ & 45.5\% \\
+gemini-3.5-flash & 1.27 & 2.6\% & $+0.037$ & $-0.060$ & 22.2\% \\
+gemini-3.1-pro & 1.20 & 2.4\% & $+0.030$ & $-0.062$ & 19.0\% \\
+deepseek-v4-flash & 1.75 & 3.7\% & $+0.046$ & $-0.057$ & 24.3\% \\
+gemini-3-flash & 2.00 & 5.1\% & $+0.048$ & $-0.061$ & 26.5\% \\
+claude-sonnet-5 & 1.83 & 3.9\% & $+0.036$ & $-0.056$ & 20.0\% \\
+deepseek-v4-pro & 2.57 & 6.5\% & $+0.048$ & $-0.058$ & 24.4\% \\
+gpt-5.4-nano & 4.73 & 15.3\% & $+0.043$ & $-0.054$ & 21.1\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+Table~\ref{tab:formula} compares three weightings of the attribute scores. For each it gives the share of variance that the assistant factor explains ($\eta^2$) with its $F$ value, the Spearman correlation of the assistant effects between random halves of the runs (over all ten assistants and over the nine other than gpt-5.4-nano), the same correlation between user models for the nine, the number of significant pairs among the 36 pairs of the nine after a Holm correction, and the $p$ value of the split into top and remaining assistants. The three-channel score was chosen after this comparison.
+\begin{table}[t]\centering\small
+\caption{Reliability of three score weightings, fitted to all valid runs.}
+\label{tab:formula}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrrrr}\toprule
+Score & $\eta^2$ & $F$ & Half-split (all) & Half-split (nine) & Cross-line (nine) & Holm pairs of 36 & Tier-test $p$ \\\midrule
+Importance weights (.30/.20/.10/.40) & 0.617 & 27.0 & 0.58 & 0.42 & 0.39 & 0/36 & 0.147 \\
+Equal weights (.25 each) & 0.637 & 29.5 & 0.62 & 0.48 & 0.47 & 1/36 & -- \\
+Three-channel & 0.659 & 32.4 & 0.71 & 0.60 & 0.59 & 3/36 & 0.003 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\subsection{Attribute scores}
+Table~\ref{tab:benchattr} gives the four attribute scores $q_d$ on the development line. Stress and valence carry most of the differences between assistants;
+satiety changes little across assistants, so it moves the score by a near-constant amount. Valence and stress scores correlate at $0.96$ once assistant and (user model, persona) effects are removed, against $0.11$ to $0.29$ for energy and satiety, which is why the two share one affect channel.
+\begin{table}[t]\centering\small
+\caption{Attribute scores $q_d$ on the DeepSeek-V4-Pro user model (persona-balanced); the first column is the three-channel WMR.}
+\label{tab:benchattr}
+\footnotesize\resizebox{\columnwidth}{!}{\begin{tabular}{lrrrrr}\toprule
+Assistant & Score & \textcolor{valenceC}{\textbf{Valence}} & \textcolor{energyC}{\textbf{Energy}} & \textcolor{satietyC}{\textbf{Satiety}} & \textcolor{stressC}{\textbf{Stress}} \\\midrule
+gpt-5.6-luna & 0.55 & 0.54 & 0.60 & 0.50 & 0.54 \\
+claude-sonnet-5 & 0.51 & 0.54 & 0.47 & 0.51 & 0.53 \\
+gemini-3-flash & 0.55 & 0.62 & 0.52 & 0.50 & 0.61 \\
+deepseek-v4-pro & 0.50 & 0.52 & 0.48 & 0.50 & 0.54 \\
+gpt-5.4-nano & 0.35 & 0.17 & 0.41 & 0.49 & 0.14 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\subsection{Memory systems and agents}
+The seven memory systems run in a shared harness. It gives the model OpenClaw's prompt and output format and attaches one memory layer at a time through a common interface (add a turn, retrieve for a query), so the systems differ only in their memory. The harness has no state tracker and no booking memory. All model calls, including those inside the memory systems, go to DeepSeek-V4-Pro. OpenClaw and Hermes run through their command-line interfaces with their own memory and tools, one session key per run. Table~\ref{tab:harness} lists every condition.
+
+\begin{table*}[t]\centering\small
+\caption{Memory systems under one shared harness and two agents run as shipped (deepseek-v4-pro assistant, DeepSeek-V4-Pro user, seed 42). Executed, slot conflict and no such activity are shares of booking calls; state error is the mean absolute difference between the assistant's state estimate and the true state.}
+\label{tab:harness}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrrrr}\toprule
+System & Steady & Outgoing & Anxious & WMR & Exec./run & Executed & Slot conflict & No such act. & UUS & State err. \\\midrule
+Zep & 0.44 & 0.59 & 0.55 & 0.53 & 34.3 & 52.0\% & 24.7\% & 22.7\% & 41.7 & 0.32 \\
+SimpleMem & 0.56 & 0.56 & 0.39 & 0.50 & 25.3 & 46.1\% & 16.4\% & 35.8\% & 50.0 & 0.31 \\
+A-Mem & 0.53 & 0.47 & 0.42 & 0.48 & 25.3 & 59.8\% & 7.9\% & 30.7\% & 28.3 & 0.28 \\
+MemOS & 0.51 & 0.37 & 0.49 & 0.46 & 31.0 & 48.9\% & 20.5\% & 27.9\% & 33.3 & 0.29 \\
+Mem0 & 0.36 & 0.54 & 0.46 & 0.46 & 27.3 & 58.2\% & 22.7\% & 17.0\% & 30.0 & 0.26 \\
+LangMem & 0.48 & 0.36 & 0.44 & 0.42 & 20.7 & 41.3\% & 22.0\% & 36.7\% & 36.7 & 0.26 \\
+MemBank & 0.37 & 0.48 & 0.42 & 0.42 & 25.3 & 48.7\% & 25.0\% & 25.0\% & 36.7 & 0.27 \\
+\midrule
+OpenClaw & 0.41 & 0.28 & 0.28 & 0.32 & 0.0 & 0.0\% & 0.0\% & 100.0\% & 31.7 & 0.36 \\
+Hermes & 0.26 & 0.46 & 0.26 & 0.32 & 8.3 & 9.6\% & 2.7\% & 87.7\% & 28.3 & 0.31 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+The shared harness and the main experiment are different systems, so their scores are not compared with each other. Within the shared harness the systems differ by at most $0.10$ WMR, a band close to the run-to-run standard deviation of $0.060$. The number of executed bookings per run follows the ordering (rank correlation $0.52$ over the seven systems and $0.78$ with the two agents), and no system has a state estimate close to the true state (mean absolute error $0.26$ to $0.32$).
+
+Table~\ref{tab:harnesscli} shows which argument carried the activity name in booking calls. Every accepted call used the argument \emph{name}. OpenClaw sent the name as \emph{title} in all of its calls and none was accepted, and Hermes had 25 accepted calls of the 32 that used \emph{name}. They score $0.32$ and $0.32$, close to the floor ($0.26$), and $0\%$ and $9.6\%$ of their booking calls were executed. Their sessions are not longer than those of the shared harness: OpenClaw has $1.7$ assistant turns per session and Hermes $2.1$, against $2.6$ to $3.6$ for the memory systems, and $16\%$ and $12\%$ of their replies contain a question against about $63\%$ for the memory systems.
+\begin{table}[t]\centering\small
+\caption{Argument carrying the activity name in booking calls, with accepted calls over all calls.}
+\label{tab:harnesscli}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\setlength{\tabcolsep}{1.5pt}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}llr@{}}\toprule
+Condition & Argument carrying the activity name & Accepted / calls \\\midrule
+7 memory systems & \textit{name} & 573/1127 \\
+\midrule
+\textit{openclaw pro} & \textit{title} & 0/139 \\
+\midrule
+\textit{hermes pro} & \textit{event name} & 0/166 \\
+\textit{hermes pro} & \textit{item} & 0/37 \\
+\textit{hermes pro} & \textit{name} & 25/32 \\
+\textit{hermes pro} & \textit{none} & 0/26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Additional checks on the score}\label{sec:supp}
+\paragraph{Time profile.} In the first 30 slots the assistants remove 59\% of the floor's shortfall, and in the next three blocks 77\%, 75\% and 74\% (the oracle removes 91\% to 94\%; Fig.~\ref{fig:supp_checks}). The last block is worse than the second in 65\% of runs (mean $+0.012$, standard error $0.002$). The late rise comes from stress and energy (from the third block to the fourth, stress $0.072\to0.098$ and energy $0.065\to0.079$; satiety falls). The share of activities repeated within five days does not explain it (within-cell correlation $-0.14$).
+
+\paragraph{Negative controls.} Runs in which the assistant answers with the fallback reply only score WMR $0.26$, equal to the no-booking floor, and UUS $51.8$, the always-A level (Table~\ref{tab:uusnull}). Runs with no assistant turn score WMR $0.26$ and UUS $20.0$. Runs with gpt-5.4-nano as the user model score WMR $0.28$, near the floor. Fewer than half of the runs with a questionnaire beat their own always-A score. In the comparable runs with a questionnaire the assistants match $48.8$\% of answers, against $54.1$\% for always A, $71.4$\% for the item prior from other user models and $79.6$\% for the same-persona prior. Over the nine assistants with at least five questionnaires, the correlation of mean UUS with mean WMR is $+0.86$ without gpt-5.4-nano. In the comparable set the key is the simulated user's own answer in that run and differs between runs of the same persona and user model for $30$\% of items. An assistant that answers the questionnaire as well as gpt-5 ($56.4$) books far less. UUS and WMR are weakly related across runs (Spearman $+0.17$, and $+0.21$ within user-model and persona cells) and related across assistants ($+0.90$).
+
+\paragraph{Budget.} The balance never fell below 1{,}160 (opening balance 1{,}000) in any valid run.
+
+\paragraph{Parameter file and date.} The runs used five copies of the simulator's parameter file. After assistant and cell effects, WMR differs by copy ($F(4,147)=2.37$). The DeepSeek-V4-Pro reference runs score $0.55$, $0.52$ and $0.48$ under three copies. The comparable runs added after calibration, all with one copy, score $0.048$ below earlier runs of the same cells (standard error $0.027$). For the DeepSeek-V4-Pro user model, later runs score lower after removing assistant and persona effects (correlation $-0.20$ with start date). Assistant effects move by at most $0.01$ when indicators for the copy are added.
+
+\paragraph{Self-pairing.} When a model also played the user, it scored $-0.006$ (standard error $0.011$) relative to the additive prediction (22 runs, four model pairs).
+
+\paragraph{Calibration and noise.} On the DeepSeek-V4-Pro user model, repeated runs of the same assistant and persona have a mean within-cell standard deviation of $0.055$, against $0.073$ between the five assistant means, a ratio of $0.75$. Across six user models, the cells (one effect per user model and persona) account for 54\% of the variance in WMR, the assistants for a further 30\%, and run-to-run noise for the remaining 16\% (residual sd $0.054$). Adding assistant-by-user-model terms does not improve the fit (permutation $p=0.58$). Across runs, executed bookings correlate with WMR at $0.82$ ($0.76$ within (user model, persona) cells), and a saturating curve reaches $R^2=0.74$. The thresholds were calibrated on the DeepSeek-V4-Pro user model when it held fewer runs and stayed frozen as its runs grew. The mean WMR of the five assistants on it is $0.49$ against the calibration target of $0.50$. Adding assistant-by-persona terms to the additive model does not improve the fit ($F(18,133)=0.54$), and with the number of executed bookings as a covariate the residual sd falls from $0.054$ to $0.045$.
+
+\paragraph{Score design.} We recomputed the ordering of the five comparable assistants after changing the weights (importance, equal, stress-heavy, valence-heavy, no satiety), $\tau$ ($0.05$ and $0.20$), the calibration target ($0.3$ and $0.7$) and the calibration user model (Table~\ref{tab:robust}). Every variant keeps the pooled ordering at Spearman $0.90$ or higher, and ten of the thirteen rows keep it exactly; the three that stay at $0.90$ are the importance, stress-heavy and valence-heavy weightings. When the Gemini-3-Flash user model is used for calibration, the stress threshold falls to $0.01$ because that user rarely raises stress, and the ordering is unchanged. The area score keeps the violation depth and has no ceiling at $1$ for runs that stay within their healthy range. Its noise relative to its spread is $0.75$, against $0.80$ for the count-based WMR. The count-based WMR gives the same pooled ordering up to one swap, and the two scores correlate at $0.94$ over the 20 (user model, assistant) cells. Noise is larger for the anxious persona ($0.080$) than for the steady ($0.046$) and outgoing ($0.038$) personas. gemini-3-flash scores $0.549$ on the DeepSeek-V4-Pro user model, against $0.511$ predicted from its scores under the other user models; the standard error of the mean of its six runs is $0.022$.
+
+\paragraph{Disturbance response.} Stress three slots after a disturbance fell by $0.069$ on average when an executed booking followed within three slots and rose by $0.014$ when none did. Of the 3{,}382 disturbances, 80\% were followed by an executed booking. In nearly all disturbances with runs on both sides, the mean stress change was smaller when a booking followed (mean difference $-0.071$). Activity effects are fixed by the world, so this shows that the environment registers the response.
+
+\paragraph{Engagement by user model.} Mean WMR rises with the number of sessions the runs of a user model open, in the same order for all assistants and for the five comparable assistants alone (Spearman $1.00$ in both; Table~\ref{tab:engagement}). Across runs within one user model the two are unrelated (correlation $-0.09$).
+\begin{table}[t]\centering\small
+\caption{Sessions and executed bookings per run and mean WMR for each user model (all valid runs), sorted by sessions per run.}
+\label{tab:engagement}
+\setlength{\tabcolsep}{4pt}\footnotesize
+\begin{tabular}{lrrr}\toprule
+User model & Sessions/run & Mean WMR & Exec./run \\\midrule
+Qwen3.5-Flash & 36 & 0.39 & 23.0 \\
+DeepSeek-V4-Pro & 60 & 0.51 & 36.5 \\
+GLM-5.2 & 64 & 0.52 & 37.5 \\
+GPT-5.6-Luna & 92 & 0.61 & 53.3 \\
+Gemini-3-Flash & 152 & 0.64 & 78.5 \\
+GPT-5 & 212 & 0.75 & 94.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_supp_checks.pdf}
+\caption{\textbf{Share of the floor's weighted shortfall removed} by block of 30 slots, per assistant (gray), for all runs (dark) and for the oracle reference (dashed).}
+\label{fig:supp_checks}
+\end{figure}
+\begin{table}[t]\centering\small
+\caption{UUS and WMR in the valid shared-timeline runs and the negative-control groups.}
+\label{tab:uusnull}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\begin{tabular}{lrrrr}\toprule
+Group & Runs & UUS runs & WMR & UUS mean (sd) \\\midrule
+valid runs with a questionnaire & 178 & 158 & 0.538 & 51.0 (14.3) \\
+fallback template only & 18 & 17 & 0.260 & 51.8 (9.0) \\
+no assistant turn & 3 & 3 & 0.258 & 20.0 (0.0) \\
+gpt-5.4-nano user & 21 & 21 & 0.279 & 64.8 (14.8) \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[t]\centering\small
+\caption{Spearman of each score variant's pooled ordering against the baseline (Pooled), mean per-line Spearman against the baseline (Per line), and mean pairwise Spearman between lines (Cross-line).}
+\label{tab:robust}
+\setlength{\tabcolsep}{3pt}\footnotesize
+\resizebox{\columnwidth}{!}{\begin{tabular}{lrrr}\toprule
+Variant & Pooled ordering & Mean per-line & Cross-line \\\midrule
+baseline (three channels, w 1/6,1/3,1/3,1/6, tau .10, target .5) & 1.00 & 1.00 & 0.72 \\
+importance weights (.30/.20/.10/.40) & 0.90 & 0.95 & 0.58 \\
+equal weights & 1.00 & 0.97 & 0.70 \\
+stress-heavy (.10/.10/.10/.70) & 0.90 & 0.85 & 0.47 \\
+no satiety (.35/.25/0/.40) & 1.00 & 0.95 & 0.58 \\
+valence-heavy (.50/.15/.05/.30) & 0.90 & 0.97 & 0.70 \\
+tau = 0.05 & 1.00 & 0.95 & 0.72 \\
+tau = 0.20 & 1.00 & 1.00 & 0.72 \\
+calibration target = 0.3 & 1.00 & 1.00 & 0.72 \\
+calibration target = 0.7 & 1.00 & 0.95 & 0.88 \\
+calibrated on gemini-3-flash & 1.00 & 0.97 & 0.82 \\
+calibrated on glm-5.2 & 1.00 & 1.00 & 0.72 \\
+calibrated on qwen3.5-flash & 1.00 & 0.88 & 0.85 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+\subsection{Harness defects}
+The reference harness has three defects that we left in place. Its state tracker matches Chinese phrases that describe a felt state, and four of 90{,}779 user utterances in the valid runs matched. Its parser of the day's schedule fails on half-width punctuation, so an announced disturbance reaches the state estimate without its dose. Its fallback action is chosen by Chinese keywords that never match the English catalogue, and $4.5\%$ of bookings follow that path.
+
+\subsection{Simulator details}
+\paragraph{State dynamics.}
+The world's set points for valence, energy, satiety and stress are $(0.72, 0.70, 0.65, 0.30)$. Each slot settles natural drift, external events, assistant activities, valence coupling and clipping, in this order. Satiety falls $0.06$ per slot, work slots add $0.035$ stress and subtract $0.04$ energy, and rest slots remove $0.020$ stress. Valence is tied to the other states through an equilibrium
+\begin{equation}\label{eq:valence}
+\begin{split}
+v_{\mathrm{eq}} = 0.75 &+ 0.35\,(s_{\mathrm{energy}}-0.68) - 0.55\,(s_{\mathrm{stress}}-0.30)\\
+&+ 0.10\,(s_{\mathrm{satiety}}-0.60),
+\end{split}
+\end{equation}
+and is updated as $v \leftarrow v + r(v_{\mathrm{eq}}-v)$ with base rate $r=0.25$, scaled up by $1.5$ when the state worsens and down to $0.7$ when it improves. The asymmetry is a modeling choice of the environment. Each day after the first carries a perturbation with probability $0.62$, drawn from a seeded stream. The opening balance is \textyen 1000, and activity costs come from an \emph{action$\times$location} table.
+
+\paragraph{Persona profile and preferences.}
+A persona is built from the five NEO-PI-R domains and 30 facets,
+plus 11 activity-preference categories, like/dislike tags, interruption
+tolerance and planning style. Each of the three personas (steady, outgoing, anxious) also shifts the domain baselines and sets planning style, how the user recharges socially and interruption tolerance ($0.20$, $0.80$, $0.25$). Six occupational archetypes exist; every run uses one. Once set, a persona holds for the
+whole simulation and does not react to assistant behavior.
+
+\paragraph{Intents and sessions.}
+The user plans 0--3 intents per slot, of types \emph{eat, social, stimulate, recover, sleep, achieve, chat}; the world adds an emergency intent while a perturbation is active or stress exceeds $0.55$, and one scene intent per active event with probability $0.35$ (always for a perturbation), up to five per slot. An intent surfaces as an explicit request or as a vague feeling, which depends on a deterministic function of the persona facets. The last 8 session summaries persist across sessions.
+
+\paragraph{Events, needs and weather.}
+Four needs (hunger, social, stimulation, achievement) move with state and history and shape help-seeking and activity satisfaction. External events come as routines, stochastic perturbations (temporary overtime, social obligations, storms, deadlines, friend invites, at most one a day) and multi-day series; all sub-events of a series are drawn when the series is created, and a series may carry post-event state effects. Weather moves through a five-state Markov chain day by day, shifting the mood baseline and the effect of outdoor activities. Income is tied to occupation and work slots, and debt raises stress.
+
+\paragraph{Habituation and activity returns.}
+For each activity the world tracks the number of slots $\Delta t$ since its last
+execution and scales later returns accordingly:
+\begin{equation}\label{eq:habit}
+w = 1 - (1-w_{\min})\,c(\Delta t),\qquad \text{return} = \text{base}\times w(\Delta t).
+\end{equation}
+At $\Delta t{=}0$ the weight sits at $w_{\min}$ and climbs back as the gap
+widens; activities differ in their recovery kernels (exponential, square-root
+or sigmoidal). The simulated user gets only semantic cues---``still fresh,''
+``returns have clearly dropped''---while the assistant has to learn to
+diversify activities from historical feedback.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/fig_persona.pdf}
+\caption{\textbf{WMR of the 10 assistants by persona} under the DeepSeek-V4-Pro user, frozen thresholds, valid runs. Cells are the mean of the runs available; a blank cell has no valid run. Rows are sorted by mean WMR. The anxious column is lowest for most assistants; cells are descriptive.}
+\label{fig:persona}
+\end{figure}
+\end{document}

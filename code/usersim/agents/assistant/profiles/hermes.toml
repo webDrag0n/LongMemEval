@@ -1,0 +1,26 @@
+# 本机 Hermes agent 整机接入（E3：模型/记忆/工具习惯全部来自 CLI 自己）
+# type = cli → usersim/agents/cli_agent.py 的通用 CLI 驱动
+#
+# 会话模式 resume：首轮从 stdout 抓 session id（hermes quiet 模式 print 到 stdout，需 --pass-session-id），
+# 续轮追加 resume_args。reasoning_effort 在 ~/.hermes/config.yaml 设为 none（CLI 无 --reasoning flag）。
+type = "cli"
+prompt_version = "v3"       # CLI 整机接入：prompt 由 CLI 自己管；v3=每轮加发动态恢复目录（cli_agent v3）
+description = "本机 Hermes agent 整机接入（原生 session 记忆）"
+
+[cli]
+command = "hermes"          # PATH 内或绝对路径
+timeout_sec = 180           # hermes 单轮上限（vmic+重试较慢，留足余量）
+model = ""                  # 不用 {model} 占位符；模型由 ~/.hermes/config.yaml 决定
+argv = [
+  "chat", "-q", "{message}", "-Q",
+  "--pass-session-id",
+]
+
+[cli.session]
+mode = "resume"
+id_regex = '^session_id:\s*(\S+)\s*$'
+id_stream = "stdout"       # hermes quiet 模式 print("session_id: ...") 到 stdout（cli.py:9993）
+resume_args = ["--resume", "{session}"]
+
+[cli.output]
+format = "text"             # stdout 即回复正文（id_regex 命中后剔除 session 行）

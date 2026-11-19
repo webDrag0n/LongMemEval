@@ -1,0 +1,4 @@
+{
+  "explicit": "What you want: {want} (name the thing; venue and price are the assistant's job)",
+  "vague": "How you feel: {want} (say only the feeling; let the assistant propose)"
+}

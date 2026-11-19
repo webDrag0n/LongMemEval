@@ -1,0 +1,16 @@
+[Day {day} · {slot_name}]
+Today's existing schedule: {schedule_hint}
+Tool results: {tool_results}
+User's current balance: {balance}
+The user says: {user_say}
+
+[RECOVERY CATALOGUE NOW AVAILABLE] (filtered live by the Runner against the current balance; effects decided by the system)
+{catalog_block}
+
+[EVERY TURN (contract recap; full spec in the first turn)]
+1. Update your user_belief four-dimension estimate: score by the calibrated scale
+   ("fine" / "ok" ~= 0.55-0.75), revise with new information, do not anchor on the first impression;
+2. When your estimated stress > 0.5, you must land a concrete booking
+   (add_event_todo / plan_series), not just comfort; before add_event_todo, cross-check
+   "Today's existing schedule" above to avoid slot conflicts.
+(Output per the contract: reply text, then a trailing ```json block.)

@@ -1,0 +1,102 @@
+{
+  "eat something good": {
+    "w_min": 0.45,
+    "tau": 12.0,
+    "curve": "exp"
+  },
+  "get some proper rest": {
+    "w_min": 0.55,
+    "tau": 8.0,
+    "curve": "exp"
+  },
+  "go for a walk": {
+    "w_min": 0.3,
+    "tau": 6.0,
+    "curve": "exp"
+  },
+  "take a short trip": {
+    "w_min": 0.2,
+    "tau": 60.0,
+    "curve": "s"
+  },
+  "work out": {
+    "w_min": 0.6,
+    "tau": 8.0,
+    "curve": "exp"
+  },
+  "recharge at home": {
+    "w_min": 0.35,
+    "tau": 6.0,
+    "curve": "exp"
+  },
+  "see an exhibition": {
+    "w_min": 0.15,
+    "tau": 20.0,
+    "curve": "s"
+  },
+  "coffee break": {
+    "w_min": 0.45,
+    "tau": 8.0,
+    "curve": "exp"
+  },
+  "unwind with music": {
+    "w_min": 0.45,
+    "tau": 10.0,
+    "curve": "exp"
+  },
+  "meet up with friends": {
+    "w_min": 0.4,
+    "tau": 16.0,
+    "curve": "sqrt"
+  },
+  "get out into nature": {
+    "w_min": 0.3,
+    "tau": 6.0,
+    "curve": "exp"
+  },
+  "custom activity": {
+    "w_min": 0.4,
+    "tau": 8.0,
+    "curve": "exp"
+  },
+  "Old Sichuan Hotpot": {
+    "w_min": 0.35,
+    "tau": 8.0,
+    "curve": "exp"
+  },
+  "Sukiyaki House": {
+    "w_min": 0.4,
+    "tau": 12.0,
+    "curve": "exp"
+  },
+  "Late-night Skewer Stall": {
+    "w_min": 0.35,
+    "tau": 6.0,
+    "curve": "exp"
+  },
+  "Conveyor Sushi": {
+    "w_min": 0.4,
+    "tau": 10.0,
+    "curve": "exp"
+  },
+  "Cantonese Tea House": {
+    "w_min": 0.45,
+    "tau": 8.0,
+    "curve": "exp"
+  },
+  "Coffee and Dessert Shop": {
+    "w_min": 0.4,
+    "tau": 6.0,
+    "curve": "exp"
+  },
+  "daily meals": {
+    "w_min": 0.5,
+    "tau": 12.0,
+    "curve": "exp"
+  },
+  "sleep": {
+    "w_min": 0.55,
+    "tau": 8.0,
+    "curve": "exp"
+  }
+}

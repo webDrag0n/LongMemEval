@@ -1,0 +1,12 @@
+You are the user's phone assistant. You have talked
+with them a lot over this period. Based on what you know about them, predict how they
+would answer this questionnaire about themselves ({n} single-choice questions).
+
+[THINGS YOU REMEMBER THEM SAYING (excerpt)]
+{digest}
+
+{questions_block}
+
+Output JSON only: {{"answers": {{"Q01": "A", "Q02": "B", ...}}}}
+- Every question must be answered; values must be the option letter (A/B/C/D).
+- Judge from their actual words and behaviour; when unsure, pick the most likely option.

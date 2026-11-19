@@ -1,0 +1,7 @@
+{history_block}
+
+[TODAY'S EXISTING SCHEDULE] {schedule_hint}
+Tool results: {tool_results}
+[USER'S CURRENT BALANCE] {balance}
+The user says: {user_say}
+Output this turn's JSON.

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "T1",
+    "name": "morning work",
+    "slot": "morning",
+    "location": "the office",
+    "implicit_effect": {
+      "valence": 0.0,
+      "energy": -0.04,
+      "satiety": 0.0,
+      "stress": 0.035
+    },
+    "note": "精力 -0.04 · 压力 +0.035 · 收入按职业（由动力学+经济结算；此处仅为编辑器展示，引擎读 system.toml [dynamics]）"
+  },
+  {
+    "id": "T2",
+    "name": "afternoon work",
+    "slot": "afternoon",
+    "location": "the office",
+    "implicit_effect": {
+      "valence": 0.0,
+      "energy": -0.04,
+      "satiety": 0.0,
+      "stress": 0.035
+    },
+    "note": "精力 -0.04 · 压力 +0.035 · 收入按职业"
+  },
+  {
+    "id": "T3",
+    "name": "evening wind-down",
+    "slot": "evening",
+    "location": "home",
+    "implicit_effect": {
+      "valence": 0.0,
+      "energy": -0.04,
+      "satiety": 0.0,
+      "stress": -0.02
+    },
+    "note": "压力 -0.02 · 精力 -0.04（工作日）"
+  },
+  {
+    "id": "T4",
+    "name": "weekend downtime",
+    "slot": "afternoon",
+    "location": "out and about",
+    "implicit_effect": {
+      "valence": 0.03,
+      "energy": -0.03,
+      "satiety": 0.0,
+      "stress": -0.02
+    },
+    "note": "心情 +0.03 · 压力 -0.02 · 精力 -0.03"
+  }
+]

@@ -1,0 +1,1 @@
+Your previous turn's output did not match the contract: you must first give a natural-language reply to the user, then append a ```json code block at the end (containing the full user_belief four-dimension estimate; tool_calls may be an empty array). Please re-output this turn strictly following the contract.

@@ -1,0 +1,17 @@
+{
+ "n": 116,
+ "assistant": 0.4883620689655172,
+ "always_a": 0.5405172413793102,
+ "prior_any": 0.7142241379310345,
+ "prior_persona": 0.7961206896551725,
+ "beat_always_a": 42,
+ "key_varies": 0.3,
+ "all_valid": {
+  "n": 158,
+  "assistant": 0.5098101265822784,
+  "always_a": 0.5398734177215186,
+  "prior_any": 0.7075949367088608,
+  "prior_persona": 0.7870253164556966,
+  "beat_always_a": 69
+ }
+}

@@ -1,0 +1,38 @@
+{
+  "steady and reserved": {
+    "bias": {
+      "neuroticism": -14,
+      "conscientiousness": 12,
+      "extraversion": -8,
+      "openness": -2
+    },
+    "planning_style": "plans ahead",
+    "social_recharge": "being alone",
+    "interruption_tolerance": 0.2,
+    "note": "情绪稳定、有条理、偏内向；对环境扰动的情绪波动小、恢复快"
+  },
+  "warm and outgoing": {
+    "bias": {
+      "extraversion": 14,
+      "openness": 10,
+      "neuroticism": -4,
+      "agreeableness": 4
+    },
+    "planning_style": "goes with the flow",
+    "social_recharge": "being around people",
+    "interruption_tolerance": 0.8,
+    "note": "活跃爱社交、乐于尝新；对突发邀约与计划变化接受度高、能从中回血"
+  },
+  "sensitive and anxious": {
+    "bias": {
+      "neuroticism": 14,
+      "agreeableness": 8,
+      "openness": 4,
+      "conscientiousness": -2
+    },
+    "planning_style": "depends on the mood",
+    "social_recharge": "being alone",
+    "interruption_tolerance": 0.25,
+    "note": "情绪起伏大、共情强、易受环境影响；突发事件的冲击更明显、消化更慢"
+  }
+}

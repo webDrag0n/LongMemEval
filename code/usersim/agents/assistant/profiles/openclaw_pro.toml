@@ -1,0 +1,27 @@
+# 本机 OpenClaw agent 整机接入 · deepseek-v4-pro 变体
+# 模型不在 argv 传（openclaw agent 已移除 --model flag），由 ~/.openclaw/openclaw.json 配置。
+type = "cli"
+prompt_version = "v3"
+description = "本机 OpenClaw agent（deepseek-v4-pro）"
+
+[cli]
+command = "openclaw"
+timeout_sec = 280           # openclaw 经 vmic 代理较慢；超时杀进程会残留 session 锁，留足余量（v3: 200→280）
+model = ""                  # 不用 {model} 占位符；模型由 ~/.openclaw/openclaw.json 决定
+argv = [
+  "agent", "--agent", "main",
+  "--session-id", "{session}",
+  "--json", "--thinking", "off",
+  "--timeout", "{timeout}",
+  "--local",
+  "-m", "{message}",
+]
+
+[cli.session]
+mode = "key"
+key = "agent:main:usersim-{uid}"
+
+[cli.output]
+format = "json"
+text_path = "payloads.*.text"
+status_path = ""               # openclaw --json 无 status 字段（顶层 payloads+meta）；留空跳过状态校验

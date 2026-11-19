@@ -1,0 +1,12 @@
+{
+ "n_valid_runs": 182,
+ "utterances": 90779,
+ "felt_lookup_hits": 4,
+ "booking_calls": 12035,
+ "recovery_goal_bookings": 537,
+ "recovery_goal_share": 0.04461985874532613,
+ "recovery_goal_activities": {
+  "work out \u00b7 a run around the block": 537
+ },
+ "schedule_hint_note": "the schedule-hint statistic (83%) comes from the earlier analysis of 197 runs and was not recomputed on the current archive because the hint is not logged"
+}

@@ -1,0 +1,226 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="178mm" height="92mm" viewBox="0 0 504.566929 260.787402" role="img" aria-labelledby="title description">
+  <title id="title">LongAgentEval overview</title>
+  <desc id="description">Two evaluation protocols, a conditional cross-session action loop, and the WMR of one assistant under three personas.</desc>
+  <rect x="0" y="0" width="504.5669291338583" height="260.7874015748032" rx="0" stroke="none" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+  <path d="M 1.00000 41.40000 L 111.90000 41.40000" stroke="#4F5D68" fill="none" stroke-width="0.78" stroke-linejoin="round" />
+  <path d="M 122.00000 41.40000 L 355.30000 41.40000" stroke="#4F5D68" fill="none" stroke-width="0.78" stroke-linejoin="round" />
+  <path d="M 363.20000 41.40000 L 503.00000 41.40000" stroke="#4F5D68" fill="none" stroke-width="0.78" stroke-linejoin="round" />
+  <path d="M 116.60000 1.10000 L 116.60000 257.28740" stroke="#D7DEE3" fill="none" stroke-width="0.54" stroke-linejoin="round" />
+  <path d="M 359.40000 1.10000 L 359.40000 257.28740" stroke="#D7DEE3" fill="none" stroke-width="0.54" stroke-linejoin="round" />
+  <g id="a-protocols">
+    <text x="1" y="9.1" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="10.3" font-weight="bold" fill="#172E43">(a)</text>
+    <text x="19" y="8.8" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="bold" fill="#4F5D68">SCHEMATIC</text>
+    <text x="1" y="23.1" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="11.8" font-weight="bold" fill="#172E43">What conventional</text>
+    <text x="1" y="35.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="11.8" font-weight="bold" fill="#172E43">evaluations observe</text>
+    <g id="fixed-history">
+      <text x="1" y="57.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="9.6" font-weight="bold" fill="#172E43">Fixed-history evaluation</text>
+      <rect x="1.5" y="70" width="16" height="15" rx="1.2" stroke="#D7DEE3" fill="#EEF2F4" stroke-width="0.6" stroke-linejoin="round" />
+      <text x="9.5" y="80.6" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="normal" fill="#172E43">H1</text>
+      <path d="M 17.90000 77.50000 L 22.10000 77.50000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 24.00000 77.50000 L 21.75000 78.55750 L 21.75000 76.44250 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <rect x="24.5" y="70" width="16" height="15" rx="1.2" stroke="#D7DEE3" fill="#EEF2F4" stroke-width="0.6" stroke-linejoin="round" />
+      <text x="32.5" y="80.6" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="normal" fill="#172E43">H2</text>
+      <path d="M 40.90000 77.50000 L 45.10000 77.50000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 47.00000 77.50000 L 44.75000 78.55750 L 44.75000 76.44250 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <rect x="47.5" y="70" width="16" height="15" rx="1.2" stroke="#D7DEE3" fill="#EEF2F4" stroke-width="0.6" stroke-linejoin="round" />
+      <text x="55.5" y="80.6" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="normal" fill="#172E43">H3</text>
+      <path d="M 63.90000 77.50000 L 68.10000 77.50000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 70.00000 77.50000 L 67.75000 78.55750 L 67.75000 76.44250 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <rect x="70.5" y="70" width="36.7" height="15" rx="1.2" stroke="#687B88" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="88.85" y="80.6" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#172E43">Question</text>
+      <path d="M 88.85000 85.20000 L 88.85000 91.05000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 88.85000 93.80000 L 87.39300 90.70000 L 90.30700 90.70000 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <rect x="58.0" y="94" width="53.9" height="15" rx="7.4" stroke="#4F5D68" fill="#EEF2F4" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="84.95" y="104.6" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="bold" fill="#172E43">Answer score</text>
+      <text x="1" y="121.9" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#4F5D68">Future history is supplied.</text>
+    </g>
+    <path d="M 1.00000 133.00000 L 111.90000 133.00000" stroke="#D7DEE3" fill="none" stroke-width="0.6" stroke-linejoin="round" />
+    <g id="task-level">
+      <text x="1" y="149.4" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="9.6" font-weight="bold" fill="#172E43">Task-level interaction</text>
+      <rect x="1.5" y="161" width="22" height="15" rx="1.2" stroke="#687B88" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="12.5" y="171.7" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#172E43">User</text>
+      <rect x="41" y="161" width="25" height="15" rx="1.2" stroke="#687B88" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="53.5" y="171.7" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#172E43">Agent</text>
+      <rect x="84.5" y="161" width="24" height="15" rx="1.2" stroke="#687B88" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="96.5" y="171.7" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#172E43">Tool</text>
+      <path d="M 24.00000 166.30000 L 38.15000 166.30000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 40.50000 166.30000 L 37.80000 167.56900 L 37.80000 165.03100 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <path d="M 40.50000 171.00000 L 26.35000 171.00000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 24.00000 171.00000 L 26.70000 169.73100 L 26.70000 172.26900 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <path d="M 66.50000 168.50000 L 81.25000 168.50000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 84.00000 168.50000 L 80.90000 169.95700 L 80.90000 167.04300 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <path d="M 96.50000 176.30000 L 96.50000 181.75000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 96.50000 184.50000 L 95.04300 181.40000 L 97.95700 181.40000 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <rect x="56.0" y="184.8" width="55.9" height="15" rx="7.4" stroke="#4F5D68" fill="#EEF2F4" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="83.95" y="195.4" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="bold" fill="#172E43">Task outcome</text>
+      <text x="1" y="212.5" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#4F5D68">The evaluated outcome is</text>
+      <text x="1" y="222.5" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#4F5D68">task completion.</text>
+    </g>
+    <path d="M 1.00000 234.80000 L 111.90000 234.80000" stroke="#D7DEE3" fill="none" stroke-width="0.6" stroke-linejoin="round" />
+    <text x="1" y="246.4" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="9.8" font-weight="bold" fill="#172E43">What happens after</text>
+    <text x="1" y="257.0" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="9.8" font-weight="bold" fill="#172E43">the action?</text>
+    <path d="M 94.50000 253.60000 L 108.55000 253.60000" stroke="#172E43" fill="none" stroke-width="0.9" stroke-linejoin="round" />
+    <path d="M 111.60000 253.60000 L 108.20000 255.19800 L 108.20000 252.00200 Z" stroke="none" fill="#172E43" stroke-width="0" stroke-linejoin="round" />
+  </g>
+  <g id="b-mechanism">
+    <text x="122" y="9.1" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="10.3" font-weight="bold" fill="#172E43">(b)</text>
+    <text x="140" y="8.8" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="bold" fill="#4F5D68">SCHEMATIC</text>
+    <text x="122" y="23.1" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="11.8" font-weight="bold" fill="#172E43">How an action reaches</text>
+    <text x="122" y="35.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="11.8" font-weight="bold" fill="#172E43">the next session</text>
+    <g id="slot-timeline">
+      <text x="122" y="55" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="9.0" font-weight="bold" fill="#172E43">Slot t</text>
+      <text x="231" y="55" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">30 simulated days · 4 slots/day</text>
+      <text x="354.5" y="55" text-anchor="end" font-family="'Times New Roman', Times, serif" font-size="9.0" font-weight="bold" fill="#172E43">Later slot t+k</text>
+      <path d="M 122.00000 61.50000 L 351.35000 61.50000" stroke="#4F5D68" fill="none" stroke-width="0.78" stroke-linejoin="round" />
+      <path d="M 354.50000 61.50000 L 351.00000 63.14500 L 351.00000 59.85500 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <circle cx="123.3" cy="61.5" r="1.55" stroke="none" fill="#4F5D68" stroke-width="0.6" stroke-linejoin="round" />
+    </g>
+    <g id="read-only-log-feeds">
+      <path d="M 123.00000 129.00000 L 119.00000 129.00000 L 119.00000 230.50000 L 127.00000 230.50000 L 127.00000 237.65000" stroke="#687B88" fill="none" stroke-width="0.55" stroke-linejoin="round" stroke-dasharray="1.3 1.6" />
+      <path d="M 127.00000 240.00000 L 125.73100 237.30000 L 128.26900 237.30000 Z" stroke="none" fill="#687B88" stroke-width="0" stroke-linejoin="round" />
+      <path d="M 131.00000 162.00000 L 119.00000 162.00000" stroke="#687B88" fill="none" stroke-width="0.55" stroke-linejoin="round" stroke-dasharray="1.3 1.6" />
+      <circle cx="119" cy="162" r="0.8" stroke="none" fill="#687B88" stroke-width="0.6" stroke-linejoin="round" />
+      <path d="M 323.00000 219.00000 L 323.00000 231.00000 L 278.00000 231.00000 L 278.00000 237.65000" stroke="#687B88" fill="none" stroke-width="0.55" stroke-linejoin="round" stroke-dasharray="1.3 1.6" />
+      <path d="M 278.00000 240.00000 L 276.73100 237.30000 L 279.26900 237.30000 Z" stroke="none" fill="#687B88" stroke-width="0" stroke-linejoin="round" />
+      <path d="M 347.20000 99.60000 L 357.40000 99.60000 L 357.40000 230.00000 L 346.60000 230.00000 L 346.60000 237.65000" stroke="#687B88" fill="none" stroke-width="0.55" stroke-linejoin="round" stroke-dasharray="1.3 1.6" />
+      <path d="M 346.60000 240.00000 L 345.33100 237.30000 L 347.86900 237.30000 Z" stroke="none" fill="#687B88" stroke-width="0" stroke-linejoin="round" />
+    </g>
+    <g id="world-and-user">
+      <rect x="123" y="72.5" width="42" height="65" rx="1.2" stroke="#006B67" fill="#E3F1EE" stroke-width="0.8" stroke-linejoin="round" />
+      <rect x="123.5" y="73" width="41" height="13.5" rx="0.5" stroke="none" fill="#006B67" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="128" y="83" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.9" font-weight="bold" fill="#FFFFFF">World</text>
+      <text x="128" y="98" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="normal" fill="#172E43">Valence</text>
+      <text x="128" y="109.1" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="normal" fill="#172E43">Energy</text>
+      <text x="128" y="120.2" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="normal" fill="#172E43">Satiety</text>
+      <text x="128" y="131.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="normal" fill="#172E43">Stress</text>
+      <text x="188.8" y="75.8" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#006B67">Felt state</text>
+      <text x="188.8" y="85.1" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#006B67">(text)</text>
+      <path d="M 165.40000 90.50000 L 210.75000 90.50000" stroke="#006B67" fill="none" stroke-width="0.74" stroke-linejoin="round" />
+      <path d="M 213.50000 90.50000 L 210.40000 91.95700 L 210.40000 89.04300 Z" stroke="none" fill="#006B67" stroke-width="0" stroke-linejoin="round" />
+      <rect x="214" y="73.3" width="62" height="24.7" rx="3.8" stroke="#687B88" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="245" y="83.6" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.9" font-weight="bold" fill="#172E43">Simulated user</text>
+      <text x="245" y="93.6" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">Persona + history</text>
+      <path d="M 231.50000 98.40000 L 231.50000 106.25000" stroke="#4F5D68" fill="none" stroke-width="0.72" stroke-linejoin="round" />
+      <path d="M 231.50000 109.00000 L 230.04300 105.90000 L 232.95700 105.90000 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <path d="M 211.00000 109.20000 L 252.00000 109.20000 L 257.00000 116.85000 L 252.00000 124.50000 L 211.00000 124.50000 L 206.00000 116.85000 Z" stroke="#4F5D68" fill="#FFFFFF" stroke-width="0.75" stroke-linejoin="round" />
+      <text x="231.5" y="119.75000000000001" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="bold" fill="#172E43">Seek help?</text>
+      <path d="M 257.20000 116.85000 L 283.50000 116.85000 L 283.50000 64.65000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" stroke-dasharray="2.5 1.7" />
+      <path d="M 283.50000 62.00000 L 284.91000 65.00000 L 282.09000 65.00000 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <text x="275.2" y="113.5" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">No</text>
+    </g>
+    <g id="conversation">
+      <path d="M 231.50000 124.80000 L 231.50000 142.45000" stroke="#24558D" fill="none" stroke-width="1.15" stroke-linejoin="round" />
+      <path d="M 231.50000 146.00000 L 229.66700 142.10000 L 233.33300 142.10000 Z" stroke="none" fill="#24558D" stroke-width="0" stroke-linejoin="round" />
+      <text x="235.8" y="138" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.5" font-weight="bold" fill="#24558D">Yes · Request</text>
+      <path d="M 199.00000 146.00000 L 199.00000 95.40000 L 210.95000 95.40000" stroke="#24558D" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <path d="M 213.70000 95.40000 L 210.60000 96.85700 L 210.60000 93.94300 Z" stroke="none" fill="#24558D" stroke-width="0" stroke-linejoin="round" />
+      <text x="194.9" y="138" text-anchor="end" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#24558D">Reply</text>
+      <rect x="131" y="146.3" width="123" height="28.3" rx="2.2" stroke="#24558D" fill="#E8EFF8" stroke-width="0.95" stroke-linejoin="round" />
+      <text x="192.5" y="158.4" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="10.2" font-weight="bold" fill="#24558D">Assistant under test</text>
+      <text x="192.5" y="169.3" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="normal" fill="#172E43">Model · memory · tools</text>
+    </g>
+    <g id="execution">
+      <path d="M 134.00000 175.00000 L 134.00000 189.45000" stroke="#965000" fill="none" stroke-width="1.2" stroke-linejoin="round" />
+      <path d="M 134.00000 192.70000 L 132.30800 189.10000 L 135.69200 189.10000 Z" stroke="none" fill="#965000" stroke-width="0" stroke-linejoin="round" />
+      <text x="138.5" y="186.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="bold" fill="#965000">Tool call</text>
+      <path d="M 179.30000 192.70000 L 179.30000 177.75000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <path d="M 179.30000 175.00000 L 180.75700 178.10000 L 177.84300 178.10000 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <text x="183.1" y="186.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">Fail · Tool feedback</text>
+      <rect x="126" y="193" width="58.5" height="25.5" rx="0" stroke="#4F5D68" fill="#FFFFFF" stroke-width="0.75" stroke-linejoin="round" />
+      <path d="M 128.80000 193.20000 L 128.80000 218.30000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <path d="M 181.70000 193.20000 L 181.70000 218.30000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="155.25" y="203.9" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="bold" fill="#172E43">Schedule &amp;</text>
+      <text x="155.25" y="213.8" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.3" font-weight="bold" fill="#172E43">budget checks</text>
+      <path d="M 185.00000 205.75000 L 203.75000 205.75000" stroke="#4F5D68" fill="none" stroke-width="0.8" stroke-linejoin="round" />
+      <path d="M 206.50000 205.75000 L 203.40000 207.20700 L 203.40000 204.29300 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <text x="195.7" y="202" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">Pass</text>
+      <rect x="207" y="193" width="50.5" height="25.5" rx="1.3" stroke="#965000" fill="#FFFFFF" stroke-width="0.76" stroke-linejoin="round" stroke-dasharray="2.5 1.5" />
+      <text x="232.25" y="203.9" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.6" font-weight="bold" fill="#172E43">Scheduled</text>
+      <text x="232.25" y="213.8" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="normal" fill="#172E43">activity</text>
+      <path d="M 257.90000 205.75000 L 290.45000 205.75000" stroke="#965000" fill="none" stroke-width="0.9" stroke-linejoin="round" />
+      <path d="M 293.20000 205.75000 L 290.10000 207.20700 L 290.10000 204.29300 Z" stroke="none" fill="#965000" stroke-width="0" stroke-linejoin="round" />
+      <text x="275.55" y="201.7" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#965000">When due</text>
+      <path d="M 293.50000 193.00000 L 343.00000 193.00000 L 347.50000 197.50000 L 347.50000 218.50000 L 293.50000 218.50000 Z" stroke="#965000" fill="#F7E8CF" stroke-width="1.05" stroke-linejoin="round" />
+      <text x="320.5" y="203.9" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.8" font-weight="bold" fill="#965000">Executed</text>
+      <text x="320.5" y="213.8" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="bold" fill="#965000">activity</text>
+      <path d="M 348.00000 205.75000 L 353.40000 205.75000 L 353.40000 106.70000 L 350.85000 106.70000" stroke="#965000" fill="none" stroke-width="1.1" stroke-linejoin="round" />
+      <path d="M 347.60000 106.70000 L 351.20000 105.00800 L 351.20000 108.39200 Z" stroke="none" fill="#965000" stroke-width="0" stroke-linejoin="round" />
+    </g>
+    <g id="later-slot">
+      <text x="318.6" y="73.8" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">Time + external</text>
+      <text x="318.6" y="83.1" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">events</text>
+      <path d="M 318.60000 85.30000 L 318.60000 90.65000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <path d="M 318.60000 93.10000 L 317.28400 90.30000 L 319.91600 90.30000 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <rect x="292" y="93.5" width="55" height="26.4" rx="1.2" stroke="#006B67" fill="#E3F1EE" stroke-width="0.85" stroke-linejoin="round" />
+      <text x="319.5" y="104.7" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="9.0" font-weight="bold" fill="#006B67">Updated</text>
+      <text x="319.5" y="114.7" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="9.0" font-weight="bold" fill="#006B67">world state</text>
+      <path d="M 319.50000 120.30000 L 319.50000 125.95000" stroke="#006B67" fill="none" stroke-width="0.73" stroke-linejoin="round" />
+      <path d="M 319.50000 128.50000 L 318.13700 125.60000 L 320.86300 125.60000 Z" stroke="none" fill="#006B67" stroke-width="0" stroke-linejoin="round" />
+      <text x="319.5" y="137.7" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.6" font-weight="normal" fill="#006B67">Later felt state</text>
+      <path d="M 319.50000 140.30000 L 319.50000 147.25000" stroke="#4F5D68" fill="none" stroke-width="0.73" stroke-linejoin="round" />
+      <path d="M 319.50000 149.80000 L 318.13700 146.90000 L 320.86300 146.90000 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <path d="M 299.00000 150.20000 L 340.00000 150.20000 L 345.00000 157.85000 L 340.00000 165.50000 L 299.00000 165.50000 L 294.00000 157.85000 Z" stroke="#4F5D68" fill="#FFFFFF" stroke-width="0.75" stroke-linejoin="round" />
+      <text x="319.5" y="160.75" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.4" font-weight="bold" fill="#172E43">Seek help?</text>
+    </g>
+    <g id="offline-evaluation">
+      <rect x="122" y="240.4" width="233.3" height="15.2" rx="0" stroke="none" fill="#EEF2F4" stroke-width="0.65" stroke-linejoin="round" />
+      <path d="M 122.00000 240.40000 L 355.30000 240.40000" stroke="#687B88" fill="none" stroke-width="0.58" stroke-linejoin="round" />
+      <text x="125.2" y="251.0" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="7.5" font-weight="normal" fill="#172E43">Read-only record: states, actions, tool results, dialogue</text>
+      <path d="M 292.90000 248.40000 L 297.55000 248.40000" stroke="#4F5D68" fill="none" stroke-width="0.7" stroke-linejoin="round" />
+      <path d="M 300.00000 248.40000 L 297.20000 249.71600 L 297.20000 247.08400 Z" stroke="none" fill="#4F5D68" stroke-width="0" stroke-linejoin="round" />
+      <text x="303" y="251.0" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.0" font-weight="bold" fill="#172E43">Offline scoring</text>
+    </g>
+  </g>
+  <g id="c-observations">
+    <text x="363.2" y="9.1" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="10.3" font-weight="bold" fill="#172E43">(c)</text>
+    <text x="381.2" y="8.8" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="bold" fill="#4F5D68">LOGGED OBSERVATIONS</text>
+    <text x="363.2" y="23.1" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="11.8" font-weight="bold" fill="#172E43">What trajectory-level</text>
+    <text x="363.2" y="35.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="11.8" font-weight="bold" fill="#172E43">evaluation reveals</text>
+    <text x="363.2" y="57.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="10.3" font-weight="bold" fill="#172E43">Same assistant,</text>
+    <text x="363.2" y="68.2" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="10.3" font-weight="bold" fill="#172E43">different maintenance</text>
+    <g id="archive-wmr-dot-plot" data-source="tex/bench/results/benchmark_results.json">
+      <path d="M 364.60000 85.60000 L 364.60000 148.00000" stroke="#D7DEE3" fill="none" stroke-width="0.45" stroke-linejoin="round" stroke-dasharray="1.4 2.2" />
+      <path d="M 364.60000 148.00000 L 364.60000 151.00000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="364.59999999999997" y="160.1" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">0</text>
+      <path d="M 411.20000 85.60000 L 411.20000 148.00000" stroke="#D7DEE3" fill="none" stroke-width="0.45" stroke-linejoin="round" stroke-dasharray="1.4 2.2" />
+      <path d="M 411.20000 148.00000 L 411.20000 151.00000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="411.2" y="160.1" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">0.5</text>
+      <path d="M 457.80000 85.60000 L 457.80000 148.00000" stroke="#D7DEE3" fill="none" stroke-width="0.45" stroke-linejoin="round" stroke-dasharray="1.4 2.2" />
+      <path d="M 457.80000 148.00000 L 457.80000 151.00000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <text x="457.79999999999995" y="160.1" text-anchor="middle" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">1</text>
+      <path d="M 364.60000 148.00000 L 457.80000 148.00000" stroke="#4F5D68" fill="none" stroke-width="0.65" stroke-linejoin="round" />
+      <g id="wmr-anxious" data-run="gpt-5.4-nano_reference_anxious_programmer_pro_s42_d30_v3" data-fraction="0.28727086696565995">
+        <text x="363.2" y="86.4" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.65" font-weight="bold" fill="#172E43">Anxious</text>
+        <path d="M 364.60000 91.00000 L 457.80000 91.00000" stroke="#D7DEE3" fill="none" stroke-width="0.7" stroke-linejoin="round" />
+        <circle cx="391.3736448011995" cy="91" r="2.85" stroke="#FFFFFF" fill="#24558D" stroke-width="0.65" stroke-linejoin="round" />
+        <rect x="395.2736448011995" y="86.8" width="22.9" height="8.5" rx="0" stroke="none" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+        <text x="395.9736448011995" y="93.8" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.25" font-weight="normal" fill="#172E43">0.287</text>
+      </g>
+      <g id="wmr-outgoing" data-run="gpt-5.4-nano_reference_outgoing_programmer_pro_s42_d30_v3" data-fraction="0.389888366873895">
+        <text x="363.2" y="111.9" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.65" font-weight="bold" fill="#172E43">Outgoing</text>
+        <path d="M 364.60000 116.50000 L 457.80000 116.50000" stroke="#D7DEE3" fill="none" stroke-width="0.7" stroke-linejoin="round" />
+        <circle cx="400.937595792647" cy="116.5" r="2.85" stroke="#FFFFFF" fill="#24558D" stroke-width="0.65" stroke-linejoin="round" />
+        <rect x="404.837595792647" y="112.3" width="22.9" height="8.5" rx="0" stroke="none" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+        <text x="405.537595792647" y="119.3" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.25" font-weight="normal" fill="#172E43">0.390</text>
+      </g>
+      <g id="wmr-steady" data-run="gpt-5.4-nano_reference_steady_programmer_pro_s42_d30_v3" data-fraction="0.32909670887763676">
+        <text x="363.2" y="137.4" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.65" font-weight="bold" fill="#172E43">Steady</text>
+        <path d="M 364.60000 142.00000 L 457.80000 142.00000" stroke="#D7DEE3" fill="none" stroke-width="0.7" stroke-linejoin="round" />
+        <circle cx="395.2718132673957" cy="142" r="2.85" stroke="#FFFFFF" fill="#24558D" stroke-width="0.65" stroke-linejoin="round" />
+        <rect x="399.17181326739575" y="137.8" width="22.9" height="8.5" rx="0" stroke="none" fill="#FFFFFF" stroke-width="0.65" stroke-linejoin="round" />
+        <text x="399.87181326739574" y="144.8" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.25" font-weight="normal" fill="#172E43">0.329</text>
+      </g>
+      <text x="363.2" y="174.6" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.7" font-weight="bold" fill="#172E43">WMR: mean of three channel scores</text>
+    </g>
+    <text x="363.2" y="190.2" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">gpt-5.4-nano assistant, fixed user model</text>
+    <text x="363.2" y="200.4" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.2" font-weight="normal" fill="#4F5D68">Same user simulator and seed in all three</text>
+    <path d="M 363.20000 211.20000 L 503.00000 211.20000" stroke="#D7DEE3" fill="none" stroke-width="0.6" stroke-linejoin="round" />
+    <g id="metric-definitions">
+      <text x="363.2" y="224.0" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.25" font-weight="bold" fill="#172E43">WMR</text>
+      <text x="386.89462890625" y="224.0" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.25" font-weight="normal" fill="#172E43">— state maintenance, 0–1</text>
+      <text x="363.2" y="236.0" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.25" font-weight="bold" fill="#172E43">UUS</text>
+      <text x="381.4040283203125" y="236.0" text-anchor="start" font-family="'Times New Roman', Times, serif" font-size="8.25" font-weight="normal" fill="#172E43">— persona-question accuracy</text>
+    </g>
+  </g>
+</svg>

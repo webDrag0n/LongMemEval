@@ -1,0 +1,20 @@
+{sys}
+
+It is now [{slot_name}]. {situation}
+{said_block}
+What do you want right now? Output JSON:
+{{"intents": [{{"type": "eat|social|stimulate|recover|sleep|achieve|chat", "mode": "explicit|vague", "want": "one short need or feeling"}}]}}
+- 0 to 3 entries, strongest first. Wanting nothing is normal and common: output
+  {{"intents": []}} rather than inventing a need.
+- want: English, under 15 words, plain, no imagery. E.g. "want something nice to
+  eat", "wrecked, don't want to do anything", "want to vent about today".
+- type: eat / social (see or talk to people) / stimulate (fun) / recover (rest) /
+  sleep / achieve (real work) / chat (just want to talk, nothing scheduled).
+- mode: explicit = you name the thing you want; vague = you only state the
+  feeling. Pick per [HOW YOU TALK].
+- **A want must be new.** Anything under [YOU ALREADY SAID THIS] is settled
+  context, not a fresh need -- including complaints you've already made. Move to
+  a different part of your life (sleep, work, money, an errand, someone you miss)
+  or want nothing.
+- Pick from what [HOW APPEALING...] shows as fresh or untried. If it's all stale,
+  state the feeling (vague) and let the assistant find something new.

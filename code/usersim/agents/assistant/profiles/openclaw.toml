@@ -1,0 +1,32 @@
+# 本机 OpenClaw agent 整机接入（E3：模型/记忆/工具习惯全部来自 CLI 自己）
+# type = cli → usersim/agents/cli_agent.py 的通用 CLI 驱动
+#
+# argv 占位符：{message}=本轮消息 {timeout}=超时秒 {session}=会话凭据 {uid}=实例随机串
+# 模型不在 argv 传（openclaw agent 已移除 --model flag），由 ~/.openclaw/openclaw.json 配置。
+# 会话模式 key：每轮都带固定 session-id（{uid} 每实例渲染一次，snapshot/restore 保持一致），
+# 不与用户的默认主会话混用。
+type = "cli"
+prompt_version = "v3"       # CLI 整机接入：prompt 由 CLI 自己管；v3=每轮加发动态恢复目录（cli_agent v3）
+description = "本机 OpenClaw agent 整机接入（原生 session 记忆）"
+
+[cli]
+command = "openclaw"        # PATH 内或绝对路径
+timeout_sec = 280           # openclaw 经 vmic 代理较慢；超时杀进程会残留 session 锁，留足余量（v3: 200→280）
+model = ""                  # 不用 {model} 占位符（openclaw agent 不接受 --model）；模型由 ~/.openclaw/openclaw.json 决定
+argv = [
+  "agent", "--agent", "main",
+  "--session-id", "{session}",   # openclaw 2026.3 起 --session-key 改名 --session-id
+  "--json", "--thinking", "off",
+  "--timeout", "{timeout}",
+  "--local",                     # 内嵌 LLM 本地执行（走 ~/.openclaw/openclaw.json 的 provider）
+  "-m", "{message}",
+]
+
+[cli.session]
+mode = "key"
+key = "agent:main:usersim-{uid}"
+
+[cli.output]
+format = "json"             # openclaw agent --json 的信封
+text_path = "payloads.*.text"   # 顶层 payloads[].text（无 result 包装）；* 展开列表逐条拼接
+status_path = ""            # openclaw --json 无 status 字段（顶层 payloads+meta）；留空跳过状态校验

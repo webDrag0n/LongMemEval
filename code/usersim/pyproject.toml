@@ -1,0 +1,31 @@
+[project]
+name = "usersim"
+version = "0.1.0"
+description = "长程用户-手机助手模拟与控制论 Benchmark 系统"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "numpy>=1.26",
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "httpx>=0.27",
+    "openai>=1.30",
+]
+
+[project.optional-dependencies]
+# 论文分析出图（scripts/data_analysis/plots.py）；缺失时自动降级为仅输出 JSON，
+# 前端用结构化数据矢量自绘，功能不受影响。
+analysis = [
+    "matplotlib>=3.8",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "slow: 慢测试（批量回放/量程守护）。默认跳过，用 -m slow 单独跑，或 -m '' 全跑。",
+]
+addopts = "-m 'not slow'"

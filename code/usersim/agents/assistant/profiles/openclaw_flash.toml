@@ -1,0 +1,32 @@
+# 本机 OpenClaw agent 整机接入 · deepseek-v4-flash 变体
+# 与 openclaw.toml 的差异：模型在 ~/.openclaw/openclaw.json 配（custom provider vmic），
+# 而非 --model flag（openclaw agent 命令不接受 --model，AgentParamsSchema additionalProperties:false）。
+# session/输出解析约定与 openclaw.toml 相同。
+type = "cli"
+prompt_version = "v3"
+description = "本机 OpenClaw agent（deepseek-v4-flash）"
+
+[cli]
+command = "openclaw"
+timeout_sec = 110
+# 注：无 model 字段——argv 不含 {model} 占位符，模型由 ~/.openclaw/openclaw.json 的
+# agents.defaults.model.primary=vmic/deepseek-v4-flash-0731-auto 决定。
+argv = [
+  "agent", "--agent", "main",
+  "--session-id", "{session}",
+  "--json", "--thinking", "off",
+  "--timeout", "{timeout}",
+  "-m", "{message}",
+]
+# 注：--model {model} 已移除（openclaw agent 不接受 --model flag）。
+
+[cli.session]
+mode = "key"
+key = "agent:main:usersim-{uid}"
+
+[cli.output]
+format = "json"
+text_path = "payloads.*.text"   # openclaw agent --json 输出顶层即 {payloads:[{text,...}], meta:{...}}
+# 注：openclaw 无顶层 status 字段（成功时直接返回 payloads+meta），status_path 留空跳过校验
+status_path = ""
+status_ok = "ok"

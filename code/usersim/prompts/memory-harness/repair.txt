@@ -1,0 +1,1 @@
+Your previous turn's output did not match the contract: you must output one JSON object containing reply, user_belief, and tool_calls. Please re-output this turn strictly following the contract.

@@ -1,0 +1,24 @@
+# 本机 Hermes agent 整机接入 · deepseek-v4-pro 变体
+# 模型由 ~/.hermes/config.yaml 决定（已配 deepseek-v4-flash-0731-auto @ vmic）。
+# session resume 约定同 hermes.toml；reasoning_effort 在 config.yaml 设为 none。
+type = "cli"
+prompt_version = "v3"
+description = "本机 Hermes agent（deepseek-v4-pro）"
+
+[cli]
+command = "hermes"
+timeout_sec = 180
+model = ""                  # 不用 {model} 占位符；模型由 ~/.hermes/config.yaml 决定
+argv = [
+  "chat", "-q", "{message}", "-Q",
+  "--pass-session-id",
+]
+
+[cli.session]
+mode = "resume"
+id_regex = '^session_id:\s*(\S+)\s*$'
+id_stream = "stdout"       # hermes quiet 模式 print("session_id: ...") 到 stdout（cli.py:9993）
+resume_args = ["--resume", "{session}"]
+
+[cli.output]
+format = "text"            # stdout 即回复正文（id_regex 命中后剔除 session 行）

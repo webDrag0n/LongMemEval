@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+runs*/
+web/node_modules/
+web/dist/
+.pytest_cache/
+.DS_Store
+# 密钥文件不进仓库（团队协作时改用环境变量）
+config/llm.toml
+
+myserver/
+paper/
+settings.json
+
+# legacy（重构前的运行产物与不兼容数据，仅本地保留）
+legacy*/
+refactor/
