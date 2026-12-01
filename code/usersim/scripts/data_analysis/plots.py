@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """统一出图层（matplotlib 可选；缺依赖或缺数据时产出占位信息而非崩溃）。
 
-设计契约（docs/18 §6）：
+设计契约（docs/evaluation/benchmark.md §6）：
   - 每个图位有稳定 `figure_id`，**前端始终渲染该图位**；
   - 本模块对每个图位返回统一结构 `{id, title, kind, status, missing, data, png}`：
       status = "ok"        有数据，已出图（png 路径非空）
@@ -98,7 +98,7 @@ AXIS_LABELS_EN = {
 }
 SERIES_LABELS_EN = {
     "无失败": "No failure", "WMR": "WMR",
-    # 失败模式（docs/18 §4.3 taxonomy）
+    # 失败模式（docs/evaluation/benchmark.md §4.3 taxonomy）
     "对话崩溃 / 发散": "F2 collapse",
     "仿真失真（episode 无效）": "F8 fidelity break",
     "协议违约": "F1 protocol",

@@ -9,7 +9,7 @@ from __future__ import annotations
 from usersim.contracts import DIMS, Event, StateVec, dim_error, total_error
 
 # dim_error / total_error / DIMS 的权威定义已下移至 contracts.metrics
-# （world / evaluator / agents 三方共用，见 docs/00 依赖表）。
+# （world / evaluator / agents 三方共用，见 docs/architecture/overview.md 依赖表）。
 # 此处 re-export 保持既有 import 路径可用。
 __all__ = ["DIMS", "dim_error", "total_error", "settle_slot"]
 

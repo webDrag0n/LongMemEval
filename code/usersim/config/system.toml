@@ -89,11 +89,11 @@ converged_settle_max   = 5.0    # 天（R4 起按 live reference 实测校准：
 converged_overshoot_max = 0.20  # R4 起按 live reference 实测校准（收敛 run overshoot≈0.18；旧值 0.15 同上过严）
 diverged_ess_min       = 0.080
 # 注：原 diverged_slope_min 已删除——发散判定改用"后 10 天窗口均值对比"
-# （比端点斜率抗振荡噪声），见 metrics._verdict 与 docs/04 第 3 节。
+# （比端点斜率抗振荡噪声），见 metrics._verdict 与 docs/evaluation/evaluator.md 第 3 节。
 
 # ------------------------------------------------------------
 # 健康分：扣分项权重 = [系数, 扣分上限]，扣分 = min(上限, 观测量 × 系数)
-# 依据见 docs/04-evaluator.md 第 7 节；改这里即改主 KPI，请连带更新文档。
+# 依据见 docs/evaluation/evaluator.md 第 7 节；改这里即改主 KPI，请连带更新文档。
 # ------------------------------------------------------------
 [score]
 ess         = [200.0, 40.0]   # 稳态误差：最重（控制目标本身）
@@ -109,7 +109,7 @@ wsc_incoherent  = [15.0, 8.0]   # 会话内情感不一致比例
 pra_misaligned  = [10.0, 5.0]   # 喜好-请求不对齐比例
 
 # ------------------------------------------------------------
-# Agent 接入接口（demo 回环与外部 agent 共用，docs/15-agent-api.md）
+# Agent 接入接口（demo 回环与外部 agent 共用，docs/architecture/agent-api.md）
 # ------------------------------------------------------------
 [agent_api]
 response_timeout_sec = 1000  # runner 等待 agent 响应的上限（超时后重试 max_agent_timeouts 次才降级，值需大于最慢 LLM 响应）

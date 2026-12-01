@@ -21,7 +21,7 @@
 不再写入 report.json。控制论指标（ess/IAE/ISE/ITAE/variance/in_band_ratio/
 settling_time/overshoot 等）全部保留在 internal{}，只是不再用一个公式合成总分。
 
-设计与口径见 docs/17-paper-metrics.md。因为只读存档，正在运行/已完成的实验数据
+设计与口径见 docs/evaluation/evaluator.md。因为只读存档，正在运行/已完成的实验数据
 都能直接产出论文指标，无需重跑 LLM。
 
 用法：
@@ -165,7 +165,7 @@ def combined_score(wmr: float | None, recovery: dict | None,
     iae_stress / est_err_final 参数已不使用（仅保留以避免破坏旧调用点签名），当前公式不读取。
 
     仅当 wmr 为 None（无 slots）或 recovery_dev 为 None 时 Combined 无定义返回 None。
-    口径见 docs/17-paper-metrics.md 与 memory usersim-report-combined-score-methodology。
+    口径见 docs/evaluation/evaluator.md 与 memory usersim-report-combined-score-methodology。
     """
     if wmr is None or recovery is None:
         return None
@@ -200,7 +200,7 @@ def combined_components(wmr: float | None, recovery: dict | None,
 def wmr_by_dim(slots: list[dict], targets: dict, band: float,
                satiety_lo: float = DEFAULT_SATIETY_LO,
                satiety_hi: float = DEFAULT_SATIETY_HI) -> dict[str, float | None]:
-    """逐维健康维持率（docs/18 §5.2 P8）。
+    """逐维健康维持率（docs/evaluation/benchmark.md §5.2 P8）。
 
     WMR 是四维 AND，掉分时无法判断是哪一维拖累。本函数给出每维单独的
     带内驻留比，用于归因（前端 e4 子指标归因）。
@@ -234,7 +234,7 @@ def daily_in_band(slots: list[dict], targets: dict, band: float,
 
 
 def cost_profile(turns: list[dict], meta: dict) -> dict:
-    """成本画像（docs/18 §5.2 P5；G5 成本-效果帕累托图数据源）。
+    """成本画像（docs/evaluation/benchmark.md §5.2 P5；G5 成本-效果帕累托图数据源）。
 
     token 用字符数 / 3.3 粗估（中英混合的经验系数）——绝对值不可信，
     但跨组比较同口径有效。墙钟时长从 meta 时间戳推（缺失记 null）。
@@ -364,7 +364,7 @@ def session_efficiency(turns: list[dict]) -> dict:
 
     口径：以每个 session 的 user 发话次数为"对话往返轮数"（每轮 = 一次 user→assistant 交互）。
     轮数越少 → assistant 用更少的对话回合解决用户意图 → 效率越高、用户越满意。
-    依据（docs/17 §2.2.2）：用户在 session 内若首轮未满足，会继续追问开启下一轮；
+    依据（docs/evaluation/evaluator.md §2.2.2）：用户在 session 内若首轮未满足，会继续追问开启下一轮；
     故低轮数意味着首轮即命中需求，是"高效 + 高满意度"的代理量。
 
     返回：
@@ -481,7 +481,7 @@ def analyze_run(run_dir: Path, targets: dict, band: float, include_borderline: b
 
     rec = recovery(slots, targets, band, satiety_lo, satiety_hi)
     # Recovery 效率归一：成功率 ÷ 全程对话往返轮总数。
-    # 同等恢复成功率下，用更少总对话轮数达成 → 效率更高、用户更满意（docs/17 §2.2.1）。
+    # 同等恢复成功率下，用更少总对话轮数达成 → 效率更高、用户更满意（docs/evaluation/evaluator.md §2.2.1）。
     # total_rounds 为 0（无 session）时无定义。
     rec_succ = rec.get("success")
     total_rounds = sess.get("total_rounds")
@@ -505,7 +505,7 @@ def analyze_run(run_dir: Path, targets: dict, band: float, include_borderline: b
         "recovery_dev": comb_parts["recovery_dev"],
         "combined_base": comb_parts["combined_base"],
         "wmr": wmr,
-        # P8：逐维分解 + 逐天轨迹（归因与趋势图数据源，docs/18 §5.2）
+        # P8：逐维分解 + 逐天轨迹（归因与趋势图数据源，docs/evaluation/benchmark.md §5.2）
         "wmr_by_dim": wmr_by_dim(slots, targets, band, satiety_lo, satiety_hi),
         "daily_in_band": daily_in_band(slots, targets, band, satiety_lo, satiety_hi),
         "recovery": rec,

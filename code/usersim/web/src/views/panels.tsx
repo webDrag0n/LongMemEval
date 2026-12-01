@@ -163,7 +163,7 @@ export function EstErrPanel({ report, turns }: { report: Report | null; turns: T
   )
 }
 
-// ---------- 指标面板（按 docs/17-paper-metrics.md 重构）----------
+// ---------- 指标面板（按 docs/evaluation/evaluator.md 重构）----------
 const FIDELITY_META: Record<string, { label: string; cssVar: string; icon: string }> = {
   valid: { label: 'valid', cssVar: '--good', icon: '✓' },
   borderline: { label: 'borderline', cssVar: '--warning', icon: '◐' },
@@ -175,7 +175,7 @@ export function MetricsPanel({ report, paper }: { report: Report | null; paper: 
   const [showTerms, setShowTerms] = useState(false)  // 附录默认收起
   if (!report && !paper) return <p className="text-sm text-t3">报告计算中…</p>
 
-  // ── 论文指标（docs/17 §2）──
+  // ── 论文指标（docs/evaluation/evaluator.md §2）──
   const wmr = paper?.wmr ?? null
   const wmrColor = wmr == null ? 'var(--text-3)' : wmr >= 0.8 ? 'var(--good)' : wmr >= 0.5 ? 'var(--warning)' : 'var(--critical)'
   const rec = paper?.recovery
@@ -184,7 +184,7 @@ export function MetricsPanel({ report, paper }: { report: Report | null; paper: 
   const fidColor = fidMeta ? cssVar(fidMeta.cssVar) : ''
   const sess = paper?.session
 
-  // ── 附录：工程内部指标（docs/17 §4：控制论搬进附录作 generative validity 证据）──
+  // ── 附录：工程内部指标（docs/evaluation/evaluator.md §4：控制论搬进附录作 generative validity 证据）──
   const v = report ? VERDICTS[report.verdict] : null
   const vColor = v ? cssVar(v.cssVar) : ''
   const bm = report?.benchmark
@@ -214,7 +214,7 @@ export function MetricsPanel({ report, paper }: { report: Report | null; paper: 
 
   return (
     <div className="space-y-4">
-      {/* Headline —— WMR（docs/17 §2.1）*/}
+      {/* Headline —— WMR（docs/evaluation/evaluator.md §2.1）*/}
       {paper && (
         <div className="rounded-2xl border p-5 flex flex-wrap items-center gap-5"
           style={{ borderColor: `color-mix(in srgb, ${wmrColor} 30%, transparent)`, background: `color-mix(in srgb, ${wmrColor} 5%, transparent)` }}>
@@ -231,7 +231,7 @@ export function MetricsPanel({ report, paper }: { report: Report | null; paper: 
         </div>
       )}
 
-      {/* 三支柱（docs/17 §2.2/2.3/2.4）*/}
+      {/* 三支柱（docs/evaluation/evaluator.md §2.2/2.3/2.4）*/}
       {paper && (
         <div className="grid md:grid-cols-3 gap-3">
           {/* 支柱1 Recovery */}
@@ -291,7 +291,7 @@ export function MetricsPanel({ report, paper }: { report: Report | null; paper: 
         </div>
       )}
 
-      {/* 会话效率诊断量（docs/17 §2.2.2）*/}
+      {/* 会话效率诊断量（docs/evaluation/evaluator.md §2.2.2）*/}
       {paper && sess && (
         <Card className="p-5">
           <div className="text-sm font-semibold text-t1 mb-1">会话效率 · 诊断量</div>
@@ -339,7 +339,7 @@ export function MetricsPanel({ report, paper }: { report: Report | null; paper: 
         </div>
       )}
 
-      {/* 附录：内部控制信号（docs/17 §4：控制论搬进附录作 generative validity 证据）*/}
+      {/* 附录：内部控制信号（docs/evaluation/evaluator.md §4：控制论搬进附录作 generative validity 证据）*/}
       <Card className="p-5">
         <button onClick={() => setShowTerms((s) => !s)}
           className="w-full flex items-center justify-between text-left">
@@ -429,7 +429,7 @@ export function MetricsPanel({ report, paper }: { report: Report | null; paper: 
               ))}
             </div>
             <p className="text-[10.5px] text-t3 leading-relaxed pt-2 border-t border-edge">
-              以上为工程内部 KPI（控制论口径），作为论文 WMR 的 generative validity 证据保留于附录，不进论文正文。详见 docs/04-evaluator.md 第 8 节。
+              以上为工程内部 KPI（控制论口径），作为论文 WMR 的 generative validity 证据保留于附录，不进论文正文。详见 docs/evaluation/evaluator.md 第 8 节。
             </p>
           </div>
         )}

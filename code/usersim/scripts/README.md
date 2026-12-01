@@ -1,6 +1,6 @@
 # scripts/ 目录分类
 
-按「是否烧 token」与「职责」四分，详见 `docs/18-experiment-design-audit.md` §3。
+按「是否烧 token」与「职责」四分，详见 `docs/evaluation/benchmark.md` §3。
 
 | 子目录 | 职责 | 是否烧 token |
 |--------|------|-------------|

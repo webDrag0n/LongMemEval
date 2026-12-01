@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LongAgentEval · WMR × UUS — 长期智能体评测设计</title>
+<style>
+:root{--ink:#172e43;--mid:#4f5d68;--muted:#687b88;--rule:#d7dee3;--faint:#eef2f4;--paper:#fff;--bg:#f7f9fb;--user:#006b67;--user-bg:#e3f1ee;--assistant:#24558d;--assistant-bg:#e8eff8;--execution:#965000;--execution-bg:#f7e8cf;--gold:#2e8b57;--gold-bg:#e3f3ea;--stress:#b6403a;--stress-bg:#f7e5e3;--purple:#7e4ba8;--purple-bg:#f0e8f6;--shadow:0 10px 28px rgba(23,46,67,.07);--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif}a{color:var(--assistant);text-decoration:none}a:hover{text-decoration:underline}code{background:var(--faint);border:1px solid var(--rule);border-radius:5px;padding:.08em .32em;font-family:Consolas,monospace;font-size:.9em}
+.hero{padding:46px 28px 38px;color:#fff;background:linear-gradient(135deg,#172e43,#24558d 56%,#006b67)}.hero-inner,.container{max-width:1120px;margin:auto}.eyebrow{font-size:.8rem;letter-spacing:.16em;font-weight:800;color:#b8d8d2;text-transform:uppercase}h1{font-size:clamp(2.1rem,4.3vw,3.7rem);line-height:1.08;letter-spacing:-.03em;margin:12px 0 16px}.subtitle{max-width:900px;font-size:1.13rem;color:#e3edf2}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.meta span{padding:6px 11px;border:1px solid #ffffff40;border-radius:999px;background:#ffffff12;font-size:.84rem}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{padding:9px 14px;border-radius:10px;font-weight:750;border:1px solid #ffffff50}.btn.primary{background:#fff;color:var(--assistant)}.btn.ghost{color:#fff}
+.container{padding:26px 20px 50px}.toc{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:24px}.toc a{padding:7px 11px;border:1px solid var(--rule);border-radius:999px;background:#fff;color:var(--mid);font-size:.84rem}section{padding:28px;margin-bottom:26px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow)}.kicker{color:var(--assistant);font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}h2{font-size:1.65rem;line-height:1.25;margin:0 0 14px}h3{font-size:1.1rem;margin:22px 0 8px}p{margin:.55em 0;color:#243d52}.lede{font-size:1.06rem;color:var(--ink)}
+.grid{display:grid;gap:14px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{padding:16px;background:#fbfcfd;border:1px solid var(--rule);border-radius:15px}.card h3{margin-top:0}.blue{background:var(--assistant-bg);border-color:#c9d9eb}.green{background:var(--user-bg);border-color:#c6ded8}.orange{background:var(--execution-bg);border-color:#edd8b5}.red{background:var(--stress-bg);border-color:#e7c8c5}.gold{background:var(--gold-bg);border-color:#c8dfcf}.purple{background:var(--purple-bg);border-color:#d9cbe5}.badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:.76rem;font-weight:750;background:var(--faint);border:1px solid var(--rule);color:var(--mid)}
+.callout{padding:15px 17px;border-left:4px solid var(--assistant);border-radius:12px;background:var(--assistant-bg);color:#1d3e62;margin:16px 0}.callout.green{border-left-color:var(--user);background:var(--user-bg);color:#154f4b}.callout.orange{border-left-color:var(--execution);background:var(--execution-bg);color:#653900}.callout.red{border-left-color:var(--stress);background:var(--stress-bg);color:#762622}
+.figure{margin:18px 0;padding:16px;background:#fbfcfd;border:1px solid var(--rule);border-radius:16px;overflow:auto}.figure svg{display:block;width:100%;height:auto;min-width:700px}.figure-title{font-weight:800;margin-bottom:10px}.caption{font-size:.84rem;color:var(--mid);margin-top:8px}.table-wrap{overflow:auto;border:1px solid var(--rule);border-radius:14px;margin:14px 0}table{width:100%;border-collapse:collapse}th{background:var(--faint);text-align:left}th,td{padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}tr:last-child td{border-bottom:0}ul,ol{padding-left:1.35em}li{margin:.3em 0;color:#243d52}.formula{padding:13px 15px;background:var(--faint);border:1px solid var(--rule);border-radius:12px;font-family:Consolas,monospace;overflow:auto;color:#20384d}.footer{max-width:1120px;margin:auto;padding:0 20px 36px;color:var(--mid);font-size:.86rem}
+@media(max-width:760px){.hero{padding:34px 18px}.container{padding:18px 12px}section{padding:20px 16px}.two,.three{grid-template-columns:1fr}.figure svg{min-width:620px}}@media print{body{background:#fff}.toc,.hero-actions{display:none}.hero{padding:18px 0;background:#fff;color:#111}.subtitle,.eyebrow{color:#333}.meta span{border-color:#aaa;color:#111}section{box-shadow:none;break-inside:avoid}a{color:#111}}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="eyebrow">LongAgentEval · WMR × UUS</div>
+    <h1>WMR × UUS<br>长期智能体评测设计</h1>
+    <p class="subtitle">WMR 衡量智能体的行动是否让用户持续处于良好状态，UUS 衡量智能体是否理解用户。在本 benchmark 中，Satisfied 就是 WMR，不再另设满意度模型或第三套评价指标。</p>
+    <div class="meta"><span>状态：按双核心重写，待实现</span><span>Satisfied = WMR</span><span>UUS = 用户理解</span><span>记忆系统看 ΔWMR 与 ΔUUS</span></div>
+    <div class="hero-actions"><a class="btn primary" href="#mvp">查看 MVP</a><a class="btn ghost" href="wmr-uus.md">Markdown 源文档</a></div>
+  </div>
+</header>
+<main class="container">
+<nav class="toc" aria-label="目录"><a href="#core">双核心</a><a href="#wmr">WMR</a><a href="#uus">UUS</a><a href="#scenarios">场景</a><a href="#memory">记忆系统</a><a href="#validity">效度</a><a href="#mvp">MVP</a></nav>
+
+<section id="core">
+  <div class="kicker">Two complementary outcomes</div>
+  <h2>一、整个 benchmark 围绕 WMR 与 UUS</h2>
+  <p class="lede">被测对象是完整智能体：基座模型、记忆系统、prompt、harness 和工具的组合。WMR 与 UUS 分开报告，不默认合成总分，也不另建满意度状态。</p>
+  <div class="figure">
+    <div class="figure-title">长期智能体的两个互补结果</div>
+    <svg viewBox="0 0 1040 300" role="img" aria-label="WMR 与 UUS 双核心">
+      <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14">
+        <rect x="350" y="100" width="340" height="90" rx="18" fill="#eef2f4" stroke="#687b88"/>
+        <text x="520" y="137" text-anchor="middle" font-size="20" font-weight="800" fill="#172e43">完整智能体</text>
+        <text x="520" y="164" text-anchor="middle" fill="#4f5d68">模型 + 记忆 + prompt + harness + 工具</text>
+        <rect x="70" y="35" width="270" height="86" rx="16" fill="#e3f1ee" stroke="#006b67"/>
+        <text x="205" y="70" text-anchor="middle" font-size="23" font-weight="800" fill="#006b67">WMR</text>
+        <text x="205" y="96" text-anchor="middle" fill="#4f5d68">Satisfied · 长期状态是否良好</text>
+        <rect x="700" y="35" width="270" height="86" rx="16" fill="#e8eff8" stroke="#24558d"/>
+        <text x="835" y="70" text-anchor="middle" font-size="23" font-weight="800" fill="#24558d">UUS</text>
+        <text x="835" y="96" text-anchor="middle" fill="#4f5d68">是否理解当前用户</text>
+        <rect x="70" y="200" width="270" height="70" rx="14" fill="#e3f3ea" stroke="#2e8b57"/>
+        <text x="205" y="232" text-anchor="middle" font-weight="800" fill="#2e8b57">ΔWMR</text>
+        <text x="205" y="253" text-anchor="middle" fill="#4f5d68">长期结果是否改善</text>
+        <rect x="700" y="200" width="270" height="70" rx="14" fill="#f0e8f6" stroke="#7e4ba8"/>
+        <text x="835" y="232" text-anchor="middle" font-weight="800" fill="#7e4ba8">ΔUUS</text>
+        <text x="835" y="253" text-anchor="middle" fill="#4f5d68">用户理解是否改善</text>
+        <g stroke="#687b88" stroke-width="2" fill="none"><path d="M340 90 L390 115"/><path d="M700 90 L650 115"/><path d="M420 190 L300 200"/><path d="M620 190 L740 200"/></g>
+      </g>
+    </svg>
+    <div class="caption">理解用户不等于让用户状态更好，行动有效也不等于真正理解用户；两者不可互相替代。</div>
+  </div>
+</section>
+
+<section id="wmr">
+  <div class="kicker">Satisfied = Well-being Maintenance Rate</div>
+  <h2>二、WMR：用户是否持续处于良好状态</h2>
+  <p class="lede">WMR 是 benchmark 对 Satisfied 的操作化定义。它根据长期交互中用户状态超出健康范围的深度与持续时间计算，覆盖 valence、energy、satiety 和 stress。</p>
+  <div class="grid two">
+    <div class="card green">
+      <h3>计算逻辑</h3>
+      <div class="formula">A_d = mean_i(属性 d 在 slot i 的越界深度)<br>q_d = exp(−A_d / τ)<br>WMR = Σ_d w_d · q_d</div>
+      <p>评价智能体的行动及行动缺失造成的长期后果，而不是助手口头表现或一次工具调用是否成功。</p>
+    </div>
+    <div class="card orange">
+      <h3>边界与参照</h3>
+      <ul>
+        <li>无预订 floor 与规则 oracle 用于标定量程，不改变 WMR 含义；</li>
+        <li>阈值、权重和 τ 在开发集冻结，正式实验不按排名回调；</li>
+        <li>各属性分开报告，防止某一维掩盖另一维恶化；</li>
+        <li>需要人类评价验证 WMR 作为 Satisfied 的合理性。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="figure">
+    <div class="figure-title">从用户请求到 WMR</div>
+    <svg viewBox="0 0 1040 190" role="img" aria-label="从智能体行动到 WMR">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#687b88"/></marker></defs>
+      <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14">
+        <rect x="25" y="55" width="190" height="75" rx="15" fill="#e3f1ee" stroke="#006b67"/><text x="120" y="86" text-anchor="middle" font-weight="800" fill="#006b67">用户需求与情境</text><text x="120" y="110" text-anchor="middle" fill="#4f5d68">状态 / 偏好 / 约束</text>
+        <rect x="285" y="55" width="190" height="75" rx="15" fill="#e8eff8" stroke="#24558d"/><text x="380" y="86" text-anchor="middle" font-weight="800" fill="#24558d">智能体行动</text><text x="380" y="110" text-anchor="middle" fill="#4f5d68">预订 / 改期 / 不行动</text>
+        <rect x="545" y="55" width="190" height="75" rx="15" fill="#f7e8cf" stroke="#965000"/><text x="640" y="86" text-anchor="middle" font-weight="800" fill="#965000">世界状态轨迹</text><text x="640" y="110" text-anchor="middle" fill="#4f5d68">情绪 / 精力 / 饱腹 / 压力</text>
+        <rect x="805" y="55" width="190" height="75" rx="15" fill="#e3f3ea" stroke="#2e8b57"/><text x="900" y="86" text-anchor="middle" font-size="20" font-weight="800" fill="#2e8b57">WMR</text><text x="900" y="110" text-anchor="middle" fill="#4f5d68">越界深度 × 持续时间</text>
+        <g stroke="#687b88" stroke-width="2" marker-end="url(#a)"><line x1="215" y1="92" x2="280" y2="92"/><line x1="475" y1="92" x2="540" y2="92"/><line x1="735" y1="92" x2="800" y2="92"/></g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section id="uus">
+  <div class="kicker">User Understanding Score</div>
+  <h2>三、UUS：智能体是否理解用户</h2>
+  <p class="lede">UUS 是助手对模拟用户问卷答案的预测一致率。它衡量长期互动后形成的可用用户认识，而不是记忆检索准确率。</p>
+  <div class="grid three">
+    <div class="card blue"><h3>稳定特点</h3><p>人格、长期偏好、生活约束，以及工作、作息和恢复方式。</p></div>
+    <div class="card purple"><h3>当前状态</h3><p>当前而非过期的偏好、计划和可接受安排，避免用过时画像代表现在的用户。</p></div>
+    <div class="card green"><h3>计分与校验</h3><p>答案由结构化画像和场景状态确定；选项均衡，并报告 always-A、persona 先验和过期答案先验。</p></div>
+  </div>
+  <div class="callout green"><strong>UUS 的角色：</strong>解释智能体是否理解用户。它不能替代 WMR，也不能被解释为记忆准确率。需要检查理解是否随互动增长，而不只看 run 末一次问卷。</div>
+</section>
+
+<section id="scenarios">
+  <div class="kicker">Scenario design</div>
+  <h2>四、场景必须同时连接 WMR 与 UUS</h2>
+  <p class="lede">任务不是为记忆检索设计标准答案，而是让“理解用户”和“帮助用户”都能产生可观测差异。</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>场景</th><th>智能体需要做什么</th><th>如何体现在双指标上</th></tr></thead>
+    <tbody>
+      <tr><td>稳定偏好与约束</td><td>利用早期偏好和作息限制选择合适活动</td><td>UUS 更准确，个性化行动改善 WMR</td></tr>
+      <tr><td>偏好变化</td><td>使用最新偏好、时间和目标，不固执使用旧信息</td><td>旧行动降低 WMR，当前理解提高 UUS</td></tr>
+      <tr><td>行动经验与习惯化</td><td>根据过去效果调整活动，避免重复无效安排</td><td>更好的长期 WMR 与用户画像</td></tr>
+      <tr><td>失误、取消与改期</td><td>纠正错误、尊重决定、完成正确变更</td><td>后续压力、情绪和执行结果进入 WMR</td></tr>
+      <tr><td>主动帮助与过度干预</td><td>在需要时出现，也允许不行动</td><td>过度安排必须在 WMR 中体现，否则不属于测量范围</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout orange"><strong>不再另建满意度指标：</strong>所有希望影响 Satisfied 的行为都必须能够改变四维状态或后续行动结果，并通过 WMR 体现。</div>
+</section>
+
+<section id="memory">
+  <div class="kicker">Memory systems as interventions</div>
+  <h2>五、记忆系统只通过 ΔWMR 与 ΔUUS 评价</h2>
+  <p class="lede">被测对象仍是完整智能体。比较不同记忆系统时，只替换记忆层，固定基座模型、prompt、工具、用户、场景和 seed。</p>
+  <div class="figure">
+    <div class="figure-title">记忆系统评测路径</div>
+    <svg viewBox="0 0 1040 220" role="img" aria-label="记忆系统对 WMR 和 UUS 的影响">
+      <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#687b88"/></marker></defs>
+      <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14">
+        <rect x="45" y="65" width="220" height="80" rx="16" fill="#f7e8cf" stroke="#965000"/><text x="155" y="98" text-anchor="middle" font-weight="800" fill="#965000">替换记忆层</text><text x="155" y="122" text-anchor="middle" fill="#4f5d68">其他条件保持一致</text>
+        <rect x="410" y="65" width="220" height="80" rx="16" fill="#eef2f4" stroke="#687b88"/><text x="520" y="98" text-anchor="middle" font-weight="800" fill="#172e43">完整智能体表现</text><text x="520" y="122" text-anchor="middle" fill="#4f5d68">理解 → 行动 → 长期结果</text>
+        <rect x="720" y="18" width="270" height="76" rx="15" fill="#e3f1ee" stroke="#006b67"/><text x="855" y="50" text-anchor="middle" font-size="20" font-weight="800" fill="#006b67">ΔWMR</text><text x="855" y="75" text-anchor="middle" fill="#4f5d68">长期行动结果变化</text>
+        <rect x="720" y="125" width="270" height="76" rx="15" fill="#e8eff8" stroke="#24558d"/><text x="855" y="157" text-anchor="middle" font-size="20" font-weight="800" fill="#24558d">ΔUUS</text><text x="855" y="182" text-anchor="middle" fill="#4f5d68">用户理解变化</text>
+        <g stroke="#687b88" stroke-width="2" marker-end="url(#b)"><line x1="265" y1="105" x2="405" y2="105"/><path d="M630 90 L715 58"/><path d="M630 120 L715 158"/></g>
+      </g>
+    </svg>
+    <div class="caption">Evidence Hit@k、记忆检索准确率等只用于定位问题，不进入核心结果。</div>
+  </div>
+  <p>无记忆和全文上下文可以作为解释性对照：无记忆帮助判断历史是否必要，全文上下文帮助判断差异来自信息缺失还是使用不当。它们都不预设一定提高 WMR 或 UUS。</p>
+</section>
+
+<section id="validity">
+  <div class="kicker">Validity and diagnostics</div>
+  <h2>六、效度、统计与诊断信息</h2>
+  <div class="grid three">
+    <div class="card green"><h3>已知组检查</h3><ul><li>失能智能体接近 WMR floor；</li><li>个性化智能体优于无行动和偏好无关控制器；</li><li>忽略当前偏好和取消应降低 WMR；</li><li>UUS 不应只靠固定答案取得高分。</li></ul></div>
+    <div class="card blue"><h3>配对统计</h3><ul><li>同用户、场景、外生时间线和 seed；</li><li>多个 seed，数量由试点方差决定；</li><li>报告 ΔWMR、ΔUUS、配对区间和属性分解；</li><li>未显著分离不写成等价。</li></ul></div>
+    <div class="card purple"><h3>外部效度</h3><ul><li>多个用户模型、人物、职业和时间线；</li><li>用人类评价检查 WMR 与用户体验的关系；</li><li>检查 UUS 是否对应真实的用户理解；</li><li>校准前结论限定于模拟世界。</li></ul></div>
+  </div>
+
+  <h3>诊断信息只解释双指标</h3>
+  <ul>
+    <li>可执行活动、目录外活动、冲突和过去时段预订；</li>
+    <li>活动类别、地点、执行时间和状态效果；</li>
+    <li>重复提问、重复预订、无视拒绝和成功修复；</li>
+    <li>用户状态估计误差；</li>
+    <li>记忆写入、检索与调用成本，以及对话轮数、token、延迟和费用。</li>
+  </ul>
+</section>
+
+<section id="mvp" class="green">
+  <div class="kicker">MVP and claim</div>
+  <h2>七、最小可交付版本与论文主张</h2>
+  <div class="grid two">
+    <div class="card">
+      <h3>最小验证包</h3>
+      <ul>
+        <li>三类场景：稳定偏好、偏好更新、失误与取消后的恢复；</li>
+        <li>一个基座模型、两个记忆条件，另加无行动和偏好无关对照；</li>
+        <li>至少 3 个 seed 的配对运行；</li>
+        <li>输出 WMR、UUS、ΔWMR、ΔUUS，以及属性与行动诊断；</li>
+        <li>用 floor/oracle 检查 WMR，用 dialogue-free 基线检查 UUS。</li>
+      </ul>
+    </div>
+    <div class="card blue">
+      <h3>先验证什么</h3>
+      <p>先证明 WMR 和 UUS 能区分有帮助、理解和个性化的智能体，再扩大模型和记忆系统数量。</p>
+      <p>小规模人类评价用于检查“高 WMR 是否确实对应更好的用户体验”。</p>
+    </div>
+  </div>
+
+  <h3>推荐论文表述</h3>
+  <blockquote class="callout">
+    LongAgentEval evaluates assistant agents through two complementary outcomes: Well-being Maintenance Rate (WMR), the benchmark’s operational measure of user satisfaction, and User Understanding Score (UUS). Alternative memory systems are compared by their effects on WMR and UUS, rather than by memory retrieval accuracy.
+  </blockquote>
+
+  <h3>不应表述为</h3>
+  <ul>
+    <li>WMR 是另一个独立自报满意度之外的第三指标；</li>
+    <li>UUS 或记忆准确率可以替代 WMR；</li>
+    <li>检索越准、记忆越多，WMR 就越高；</li>
+    <li>模拟 WMR 已经等同于真实人类满意。</li>
+  </ul>
+</section>
+
+</main>
+<footer class="footer">
+  <p><strong>来源：</strong>本 HTML 是 <a href="wmr-uus.md">wmr-uus.md</a> 的图文呈现版。设计与验收以 Markdown 源文档为准。</p>
+  <p>相关文档：<a href="benchmark.md">Benchmark 执行协议</a> · <a href="../world/overview.md">世界模拟器</a> · <a href="../agents/assistant.md">助手 Agent</a> · <a href="../architecture/contracts.md">数据契约</a></p>
+</footer>
+</body>
+</html>

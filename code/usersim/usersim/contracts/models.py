@@ -1,7 +1,7 @@
 """跨组件数据契约全集。
 
 唯一允许被所有包 import 的层。字段只加不删、不改语义；新增字段必须有默认值。
-对应文档：docs/05-contracts.md
+对应文档：docs/architecture/contracts.md
 """
 
 from __future__ import annotations
@@ -227,7 +227,7 @@ class HarnessObs(BaseModel):
 
     刻意收敛为单一对象：此前这些是 on_turn 的一串位置参数，每加一个字段都要
     同时改 reference.py 与 runner.py（跨组件耦合）。被测件只看得到这里的东西——
-    真实状态 x、world 的翻译词典、runs/ 日志都不在其中（docs/03 第 5 节）。
+    真实状态 x、world 的翻译词典、runs/ 日志都不在其中（docs/agents/assistant.md 第 5 节）。
     """
 
     user_say: str

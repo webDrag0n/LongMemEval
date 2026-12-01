@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """失败模式自动打标（0 LLM，只读 report.json / insights.json / turns.jsonl）。
 
-补齐 docs/18 §2.1 的 G4 缺口：失败分析必须可自动判定、可复现，
+补齐 docs/evaluation/benchmark.md §2.1 的 G4 缺口：失败分析必须可自动判定、可复现，
 否则"失败模式"只是自由文本叙事，审稿人无法验证。
 
-8 类失败模式（判定规则见 docs/18 §4.3）。其中 F3/F5 为**相对阈值**
+8 类失败模式（判定规则见 docs/evaluation/benchmark.md §4.3）。其中 F3/F5 为**相对阈值**
 （全体 episode 的 top-25%），需先传入全体分布；单 run 调用时退化为
 绝对阈值（给定 fallback）并标 `relative=False`。
 

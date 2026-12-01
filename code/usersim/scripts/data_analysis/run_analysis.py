@@ -4,7 +4,7 @@
 把四类实验（E1 模型横评 / E2 Agent 横评 / E3 Memory 横评 / E4 归因与失败分析，
 外加 E5 persona 交互）的指标计算、统计检验、失败打标与出图串成一条流水线。
 
-核心约定（docs/18 §6）：**所有图位始终出现在输出里**。数据不足的图位
+核心约定（docs/evaluation/benchmark.md §6）：**所有图位始终出现在输出里**。数据不足的图位
 status="empty" 并带 missing 原因，前端据此渲染占位卡——绝不隐藏图位。
 
 用法：
@@ -321,7 +321,7 @@ def build_e3(episodes: list[dict], summary_mem: dict, classification: dict) -> d
     figs["e3_memory_uus_curve"] = pl.figure_stub(
         "e3_memory_uus_curve",
         base_miss + ["当前问卷仅在 run 结束时作答一次，无中途采样 → 无法画 UUS 时间曲线。"
-                     "需 runner 支持周期性问卷（docs/18 §5.2 P7）"], None)
+                     "需 runner 支持周期性问卷（docs/evaluation/benchmark.md §5.2 P7）"], None)
 
     # Memory 开销 vs UUS
     rows = summary_mem["groups"]
@@ -498,7 +498,7 @@ def build_global(episodes: list[dict], summary_model: dict) -> dict[str, dict]:
 # ---------------------------------------------------------------- 人工标注
 
 def load_human_ratings(path: Path, episodes: list[dict]) -> dict | None:
-    """读取人工标注 CSV 并与 WMR join（docs/18 G1）。
+    """读取人工标注 CSV 并与 WMR join（docs/evaluation/benchmark.md G1）。
 
     CSV 列：run_id,rater,helpfulness,understanding（1-5 点）。
     同一 run 多个 rater 取均值；同时给 Spearman 相关。

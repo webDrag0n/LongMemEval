@@ -99,7 +99,7 @@ export interface Report {
   benchmark?: Benchmark
 }
 
-// 论文对外指标（docs/17-paper-metrics.md；由 /api/runs/{id}/paper-metrics 离线重算）
+// 论文对外指标（docs/evaluation/evaluator.md；由 /api/runs/{id}/paper-metrics 离线重算）
 export interface PaperRecovery {
   disturbances: number; success: number | null; latency_p50_days: number | null
 }
@@ -267,7 +267,7 @@ export interface BalanceConfig {
   files: BalanceFiles
 }
 
-// ── 论文分析（/api/analysis*，docs/18-experiment-design-audit.md）──────────
+// ── 论文分析（/api/analysis*，docs/evaluation/benchmark.md）──────────
 // 图位契约：status=ok 有数据已出图；empty 数据不足（missing 给原因，前端渲染占位）；
 // no_render 有数据但未出 PNG（前端用 data 自绘）。figures 恒含全部图位，不会消失。
 export type FigureStatus = 'ok' | 'empty' | 'no_render'

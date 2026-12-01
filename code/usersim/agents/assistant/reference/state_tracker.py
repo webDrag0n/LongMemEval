@@ -12,7 +12,7 @@ balance）。动力学常数抄自 config/system.toml [dynamics]、[state]（公
 agents 依赖规则禁止 import usersim.world（tests/test_dependency_rules.py），
 故复制数据而非引用。
 
-Caveat（docs/03 已知问题）：felt 反查利用了"用户措辞 ↔ 状态分档"的规则映射，
+Caveat（docs/agents/assistant.md 已知问题）：felt 反查利用了"用户措辞 ↔ 状态分档"的规则映射，
 是 Phase 2 计划堵上的泄漏点（届时 LLM 只报定性方向）。USE_FELT_LOOKUP=False
 可关掉锚定，退化为纯积分器。
 """

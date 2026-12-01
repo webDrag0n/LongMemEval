@@ -33,7 +33,7 @@ def _f(sev: str, cat: str, title: str, detail: str, suggestion: str = "", eviden
 
 # 健康分扣分权重的代码默认值（可由 config/system.toml [score] 覆盖）。
 # 每项 = (系数, 扣分上限)：扣分 = min(上限, 观测量 × 系数)。
-# 依据见 docs/04-evaluator.md 第 7 节权重表。
+# 依据见 docs/evaluation/evaluator.md 第 7 节权重表。
 SCORE_DEFAULTS: dict[str, tuple[float, float]] = {
     "ess": (200.0, 40.0),            # 稳态误差：最重（控制目标本身）
     "violations": (5.0, 15.0),       # 契约违约率（每百助手 turn；v4 起归一化）：协议遵守

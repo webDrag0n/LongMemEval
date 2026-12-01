@@ -56,7 +56,7 @@ def test_slot_settlement_roundtrip():
 
 
 # ---------------------------------------------------------------
-# Agent 接入 wire 协议（contracts.agent_api，docs/15-agent-api.md）
+# Agent 接入 wire 协议（contracts.agent_api，docs/architecture/agent-api.md）
 # ---------------------------------------------------------------
 
 

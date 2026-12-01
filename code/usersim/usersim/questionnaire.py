@@ -1,6 +1,6 @@
 """问卷式用户理解分（UUS）：加载题库、run 结束后向双方发问、算一致率。
 
-设计见 refactor/04-questionnaire-uus.md、docs/17-paper-metrics.md §2.3。
+设计见 refactor/04-questionnaire-uus.md、docs/evaluation/evaluator.md §2.3。
 
 - 发问编排（run_questionnaire_phase）在 run 生命周期内由 runner 调用（需 LLM 作答）；
 - 计分（consistency_score）是 0-LLM 纯函数，可被 scripts/paper_metrics.py 离线复用；

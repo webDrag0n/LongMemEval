@@ -1,4 +1,4 @@
-"""依赖规则 CI 检查（docs/00-architecture.md 第 2 节依赖表）。
+"""依赖规则 CI 检查（docs/architecture/overview.md 第 2 节依赖表）。
 
 第一公理的第 3 条要求四个组件只能通过 contracts 通信。此前该规则仅由
 code review 维护，实际已被违反（agents/evaluator 都曾 import world.dynamics）。
@@ -12,7 +12,7 @@ from pathlib import Path
 
 PKG_ROOT = Path(__file__).resolve().parent.parent / "usersim"
 
-# 包 → 禁止 import 的包集合（docs/00 依赖表）
+# 包 → 禁止 import 的包集合（docs/architecture/overview.md 依赖表）
 FORBIDDEN: dict[str, set[str]] = {
     "contracts": {"world", "agents", "evaluator", "llm", "server", "bench", "config", "runner"},
     "world": {"agents", "evaluator", "llm", "server", "bench", "runner"},
@@ -21,10 +21,10 @@ FORBIDDEN: dict[str, set[str]] = {
     "llm": {"world", "agents", "evaluator", "server", "bench", "runner"},
 }
 
-# 组装点：允许 import 一切（唯一豁免，见 docs/00 第 3.1 节编排者模式）
+# 组装点：允许 import 一切（唯一豁免，见 docs/architecture/overview.md 第 3.1 节编排者模式）
 ASSEMBLY_POINTS = {"server", "bench", "runner", "cli"}
 
-# 单文件级边界（live 解耦的硬约束，docs/15-agent-api.md）：
+# 单文件级边界（live 解耦的硬约束，docs/architecture/agent-api.md）：
 # runner 不再 import 任何 live agent 实现（接口框架层在 usersim/agents/，
 # 可插拔实现包在根目录 agents/；两者 runner 都不得触碰）；gateway 是纯中介，
 # 只依赖 contracts（+config 取 PROJECT_ROOT）。

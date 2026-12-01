@@ -1,4 +1,4 @@
-"""bench 包：多 seed 批量评测与统计聚合（组装点之一，见 docs/00 依赖表）。"""
+"""bench 包：多 seed 批量评测与统计聚合（组装点之一，见 docs/architecture/overview.md 依赖表）。"""
 
 from usersim.bench.aggregate import METRIC_KEYS, aggregate, cohens_d, summarize
 from usersim.bench.suite import (

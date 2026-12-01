@@ -919,7 +919,7 @@ def run_report(run_id: str) -> dict:
 
 @app.get("/api/runs/{run_id}/paper-metrics")
 def run_paper_metrics(run_id: str) -> dict:
-    """单 run 论文指标（WMR / Recovery / UUS / Fidelity 等，docs/17-paper-metrics.md）。
+    """单 run 论文指标（WMR / Recovery / UUS / Fidelity 等，docs/evaluation/evaluator.md）。
 
     复用离线脚本 scripts/data_analysis/paper_metrics.py::analyze_run 的口径（纯标准库、0 LLM、
     只读存档），与批量离线产出严格一致；口径改动不必重跑实验。report.json / meta.json

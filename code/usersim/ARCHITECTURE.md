@@ -63,7 +63,7 @@ demo agent 与外部 agent（OpenClaw、Hermes 等）走**完全相同的协议*
   JSON blob，请求带回、响应更新、run 结束存档、续跑回灌。外部 agent 可以零本地状态；
 - 失败语义：超时/异常/schema 不符按角色记 degraded 或契约违约，**世界推进从不
   因 agent 失败而中断**；
-- 契约权威定义：`usersim/contracts/agent_api.py`；语义说明：`docs/15-agent-api.md`；
+- 契约权威定义：`usersim/contracts/agent_api.py`；语义说明：`docs/architecture/agent-api.md`；
   接入教学：`skills/usersim-*/SKILL.md`（可运行时经 `GET /api/agent/skill/{role}` 自举拉取）。
 
 ## 不可违背的依赖方向
@@ -85,7 +85,7 @@ agent（demo 或外部实现）。曾经的 replay 模式（`usersim/scripted.py
 good/mid/poor，0 LLM，同 seed 逐字节复现）已彻底下线——0-token 回归手段改为
 pytest（纯函数 / 合成 fixture / World 直驱单测）；已知组效度检验（known-groups
 validity）迁移到 live 阳性对照 + 消融对照
-**reference vs reference_nomem**（见 `docs/12-benchmark.md` 第 4 节）。
+**reference vs reference_nomem**（见 `docs/evaluation/benchmark.md` 第 4 节）。
 
 ## 关键决策与理由
 
@@ -122,6 +122,6 @@ validity）迁移到 live 阳性对照 + 消融对照
 
 ## 深入阅读顺序
 
-`docs/00-architecture.md`（总）→ `docs/15-agent-api.md`（接入）→
-`docs/01-world.md` / `docs/02-user-agent.md` / `docs/03-assistant-agent.md` /
-`docs/04-evaluator.md`（分模块）→ `docs/05-contracts.md`（消息 schema）。
+`docs/architecture/overview.md`（总）→ `docs/architecture/agent-api.md`（接入）→
+`docs/world/overview.md` / `docs/agents/user.md` / `docs/agents/assistant.md` /
+`docs/evaluation/evaluator.md`（分模块）→ `docs/architecture/contracts.md`（消息 schema）。

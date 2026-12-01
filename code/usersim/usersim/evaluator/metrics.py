@@ -89,7 +89,7 @@ def compute_metrics(
     tail_pts = xs[-window_days * slots_per_day:]
     in_band_ratio = sum(1 for x in tail_pts if in_band(x)) / len(tail_pts) if tail_pts else float("nan")
 
-    # 滑动窗口指标序列（docs/04 第 4 节：无限延展的 run 用滑窗做健康监控）
+    # 滑动窗口指标序列（docs/evaluation/evaluator.md 第 4 节：无限延展的 run 用滑窗做健康监控）
     windows = _sliding_windows(xs, bands, band, slots_per_day, window_days, in_band)
 
     # 估计误差学习曲线（每日 mean ‖x−x̂‖₂）；终值取末端 5 天均值
@@ -168,7 +168,7 @@ def compute_metrics(
         "pra_misaligned_requests": consistency_metrics.get("pra_misaligned_requests"),
         "pba_correlation": consistency_metrics.get("pba_correlation"),
         "csps_stability_score": consistency_metrics.get("csps_stability_score"),
-        # 区分度优先指标（详见 docs/17-paper-metrics.md §6）
+        # 区分度优先指标（详见 docs/evaluation/evaluator.md §6）
         "iae_stress": iae_stress,
         "iae_satiety": iae_satiety,
         "mean_err_stress": mean_err_stress,

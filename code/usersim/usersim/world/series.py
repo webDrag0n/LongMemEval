@@ -1,6 +1,6 @@
 """系列事件（Series Events）：类型定义、行程单生成、日程覆盖。
 
-见 docs/09-series-events.md。物化原则：系列创建时行程单一次生成，世界保持确定。
+见 docs/world/series-events.md。物化原则：系列创建时行程单一次生成，世界保持确定。
 """
 
 from __future__ import annotations

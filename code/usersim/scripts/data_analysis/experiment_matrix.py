@@ -17,7 +17,7 @@
   E4  子指标归因与失败分析      —— 全量 run 都参与
   E5  模型 × persona 交互        —— persona 变化
 
-设计口径见 docs/18-experiment-design-audit.md。
+设计口径见 docs/evaluation/benchmark.md。
 """
 
 from __future__ import annotations

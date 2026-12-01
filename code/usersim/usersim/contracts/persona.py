@@ -5,7 +5,7 @@ world 用它生成角色并调节动力学，agents 用它表演与估计，eval
 若各包各自定义 facet 名，估计与真值就无法逐项比对（画像精度指标失去意义）。
 
 本模块零依赖（仅标准库），不得 import 任何业务包。
-对应文档：docs/05-contracts.md 第 1 节、docs/13-persona-model.md
+对应文档：docs/architecture/contracts.md 第 1 节、docs/world/persona-model.md
 """
 
 from __future__ import annotations

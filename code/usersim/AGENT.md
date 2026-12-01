@@ -12,7 +12,7 @@ UserSim 是一个**长程用户–手机助手模拟与 Benchmark 系统**：
 - 每个 turn 全量记录：对话、真实状态向量 `x`、助手估计向量 `x̂`、工具调用；
 - **评估器**把"维持内心平和"当作闭环控制问题，用控制论指标（e_ss / t_s / M_p / IAE / ISE / ITAE / σ² / ‖x−x̂‖）离线评估轨迹。
 
-设计背景见 `docs/00-architecture.md`，前身设计稿见仓库外 `../DESIGN.md`。
+设计背景见 `docs/architecture/overview.md`，前身设计稿见仓库外 `../DESIGN.md`。
 
 ## 不可违背的边界（第一公理）
 
@@ -20,10 +20,10 @@ UserSim 是一个**长程用户–手机助手模拟与 Benchmark 系统**：
    需要"理解语言"的逻辑一律不得进入这两个包；评分器从不阅读对话文本，只消费结构化日志。
 2. **用户 Agent 不能改写自己的状态向量。** 状态转移只发生在 `world/`（差分方程 + 事件效果表）。
 3. **四个组件（world / user_agent / assistant_agent / evaluator）只能通过 `contracts/` 中的消息 schema 通信。**
-   禁止跨包直接 import 实现类；新增跨组件字段必须先改 `contracts/` 与 `docs/05-contracts.md`。
+   禁止跨包直接 import 实现类；新增跨组件字段必须先改 `contracts/` 与 `docs/architecture/contracts.md`。
    该规则由 `tests/test_dependency_rules.py` 静态检查强制（含函数内延迟 import）。
    共享的纯函数（如 `dim_error`）下移进 `contracts/metrics.py`，而不是放宽规则。
-4. **live agent 只经 agent 接口接入（docs/15-agent-api.md）。** `runner.py` 不得 import
+4. **live agent 只经 agent 接口接入（docs/architecture/agent-api.md）。** `runner.py` 不得 import
    任何 live agent 实现（顶层 `agents` 包）；demo agent 与外部 agent
    （OpenClaw、Hermes 等）都经 AgentBroker + `/api/agent/*` 轮询接入，同一协议。
    （R4 起 replay 模式与 `usersim/scripted.py` 已彻底删除，本条边界不再有例外。）
@@ -111,7 +111,7 @@ cd web && npm run dev                         # 前端开发模式（代理到 8
 
 外部 agent（OpenClaw、Hermes 等）接入：装载 `skills/usersim-*/SKILL.md`，
 以 `user_agent`/`assistant_agent=external` 发起 run 后轮询 `/api/agent/pending`
-（详见 `docs/15-agent-api.md`）。
+（详见 `docs/architecture/agent-api.md`）。
 
 测试全部为 0-token：纯函数、合成 fixture 与 World 直驱单测，无任何 LLM 调用。
 
@@ -122,7 +122,7 @@ pytest -q            # 全部测试（0 token）
 已知组效度检验（known-groups validity）的实测（live 阳性对照 reference 自检 + 消融对照 reference vs reference_nomem × 多 seed）是**手动 live 流程**——
 烧 token、不进 CI：
 `python -m usersim bench --groups reference,reference_nomem --seeds 1-8 --days 30 --max-episodes 16`
-（断言与产物见 `docs/12-benchmark.md` 第 4 节）。
+（断言与产物见 `docs/evaluation/benchmark.md` 第 4 节）。
 
 ## 编码约定
 

@@ -1,4 +1,4 @@
-"""Harness 协议：被测助手的唯一接入面（docs/03-assistant-agent.md 第 5 节）。
+"""Harness 协议：被测助手的唯一接入面（docs/agents/assistant.md 第 5 节）。
 
 助手 = Model（LLM）+ Harness（记忆结构 / 用户建模 / 工具执行 / 输出组装）。
 评测矩阵：

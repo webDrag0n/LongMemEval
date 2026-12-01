@@ -4,7 +4,7 @@
 必须三方一致，否则世界的动力学目标、助手的控制目标、评估器的打分标准会漂移。
 
 本模块零依赖（仅 contracts.models），不得 import 任何业务包。
-对应文档：docs/00-architecture.md 依赖表、docs/04-evaluator.md 第 2 节
+对应文档：docs/architecture/overview.md 依赖表、docs/evaluation/evaluator.md 第 2 节
 
 口径（v3 重构）：各维度定义一个**健康区间** [lo, hi]，误差 = 距该区间的连续距离：
 - valence/energy：越高越好，下界=平和带下界（target−band），上界=1.0

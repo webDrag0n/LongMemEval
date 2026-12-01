@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, type AnalysisFigure, type AnalysisResult, type ExperimentInfo } from '../api'
 import { useThemeVersion } from '../components/theme'
 
-// 实验分区顺序（与 docs/18 的编号一致；global 放最后）
+// 实验分区顺序（与 docs/evaluation/benchmark.md 的编号一致；global 放最后）
 const SECTIONS: { key: string; label: string; desc: string }[] = [
   { key: 'E1_model_ladder', label: 'E1 · 主实验：固定 Harness 横评模型', desc: '控制 agent 框架与用户模型，比较助手基座模型能力阶梯' },
   { key: 'E2_agent_compare', label: 'E2 · 固定模型横评 Agent 框架', desc: '控制基座模型，比较不同 agent 实现（reference / openclaw / hermes …）' },

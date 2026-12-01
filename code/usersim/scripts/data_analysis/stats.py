@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """统计工具（纯标准库，0 依赖；numpy 可选仅用于 PCA）。
 
-提供论文级统计量，补齐 paper_metrics.py 的 P3/P4 缺口（docs/18 §5.2）：
+提供论文级统计量，补齐 paper_metrics.py 的 P3/P4 缺口（docs/evaluation/benchmark.md §5.2）：
 
   bootstrap_ci     非参数 bootstrap 置信区间（小 n 比 t 近似更可信）
   cohens_d         组间标准化效应量（审稿人要求的 effect size）

@@ -347,9 +347,9 @@ footer{margin-top:60px;border-top:1px solid var(--rule);padding-top:18px;font-si
 <ul>
 <li>评分阈值和提示词目标取同一份配置，并在论文里说明为什么选这个位置，而不是「调到平均 0.5」。</li>
 <li>用锚点归一化：<code>(助手 − 地板) / (参考策略 − 地板)</code>，参考策略取上面的固定脚本或 oracle。这样 0 和 1 有绝对含义，不依赖校准目标。</li>
-<li>satiety 在助手之间几乎没有区分度：<code>paper_story_report.md</code> 记录了 11 个模型的 satiety 平均状态只在 0.690 到 0.699 之间（那是更早的 66 个运行的统计，我没有对 182 个运行重算）。要么换更严的带，要么在世界里加会让 satiety 出带的扰动。</li>
+<li>satiety 在助手之间几乎没有区分度：<code>tex/bench/results/benchmark_results.json</code> 记录了 11 个模型的 satiety 平均状态只在 0.690 到 0.699 之间（那是更早的 66 个运行的统计，我没有对 182 个运行重算）。要么换更严的带，要么在世界里加会让 satiety 出带的扰动。</li>
 </ul>
-<div class="src">来源：重算（<code>benchmark_results.json</code> thresholds；<code>sys.txt</code> 第 90 行起）；<code>paper_story_report.md</code> 2.3。</div>
+<div class="src">来源：重算（<code>benchmark_results.json</code> thresholds；<code>sys.txt</code> 第 90 行起）；<code>tex/bench/results/benchmark_results.json</code> 2.3。</div>
 </div></div>
 </section>
 
@@ -511,7 +511,7 @@ footer{margin-top:60px;border-top:1px solid var(--rule);padding-top:18px;font-si
 <li>分时测：第 10、20、30 天各测一次，得到「理解随交互增长」的曲线，这才是长程证据。</li>
 <li>把题分成「依赖 persona」和「不依赖 persona」两组，分开报告。</li>
 </ul>
-<div class="src">来源：<code>uus.json</code>；<code>depth.json</code> negative_controls、uus_wmr_assistants；<code>prompts/user/questionnaire_self.txt</code>；<code>config/questionnaire.json</code>；<code>paper_story_report.md</code> 2.4。</div>
+<div class="src">来源：<code>tex/bench/results/uus.json</code>；<code>tex/bench/results/depth.json</code>；<code>code/usersim/prompts/user/questionnaire_self.txt</code>；<code>code/usersim/config/questionnaire.json</code>。</div>
 </div></div>
 </section>
 
@@ -523,7 +523,7 @@ footer{margin-top:60px;border-top:1px solid var(--rule);padding-top:18px;font-si
 <li><b>被排除的助手。</b><code>tex/bench/common.py</code> 里 <code>EXCLUDED_ASSISTANTS = {"claude-opus-4.8"}</code>：归档里有 33 个 claude-opus-4.8 的运行目录，分析时整体跳过，论文正文和补充材料里没有提到它。我没有查到排除的原因；需要作者在论文里写明，否则读者会认为是挑选。</li>
 <li><b>校准的用户线与分析的用户线重合。</b>阈值在 DeepSeek-V4-Pro 用户线上校准，而论文大部分对比也在这条线上，「留出」的只有另外 3 个用户模型。</li>
 <li><b>提示词哈希不覆盖提示词文件。</b><code>artifact_hashes</code> 里的 <code>prompts</code> 是 <code>reference/harness.py</code> 与 <code>llm_user.py</code> 两个 Python 文件的哈希，不包含 <code>prompts/*.txt</code>。所以 reference、memory_harness、CLI 三个条件的提示词文本改动都不会反映在凭证里；182 个有效运行的 <code>prompts</code> 哈希相同，只说明这两个 Python 文件没变。「同哈希即可比」在提示词文本上不成立。</li>
-<li><b>评分口径事后调整过。</b>项目内的 <code>paper_story_report.md</code> 记录 WMR 的定义先后改过按 slot 计数、面积取指数、加权平均和阈值校准，每一次都是看过结果之后。论文给出的是最终定义。建议新一轮运行前把指标、阈值、权重和要检验的假设写成文档并冻结。</li>
+<li><b>评分口径事后调整过。</b>项目内的 <code>tex/bench/results/benchmark_results.json</code> 记录 WMR 的定义先后改过按 slot 计数、面积取指数、加权平均和阈值校准，每一次都是看过结果之后。论文给出的是最终定义。建议新一轮运行前把指标、阈值、权重和要检验的假设写成文档并冻结。</li>
 </ul>
 </section>
 

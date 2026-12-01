@@ -25,7 +25,7 @@ pytest -q            # 全部测试（0 token：纯函数 / 合成 fixture / Wor
 
 > **R4 起只有 live 一种运行模式（replay 已删除）：所有 `run` / `bench` 都烧 token。**
 > 0-token 回归手段是 pytest（合成 fixture）与 World 单测；已知组效度检验
-> （known-groups validity）的实测（reference vs reference_nomem × 多 seed）是手动 live 流程，不进 CI（见 `docs/12-benchmark.md` 第 4 节）。
+> （known-groups validity）的实测（reference vs reference_nomem × 多 seed）是手动 live 流程，不进 CI（见 `docs/evaluation/benchmark.md` 第 4 节）。
 
 ## 配置约定（三类文件，各管各的）
 
@@ -64,14 +64,14 @@ pytest -q            # 全部测试（0 token：纯函数 / 合成 fixture / Wor
   进程内钩子打桩，不起 HTTP；
 - 已知组效度检验（known-groups validity；reference vs reference_nomem 消融对照 + 区分度断言）是**手动 live 流程**——烧 token、
   不进 CI：`python -m usersim bench --groups reference,reference_nomem --seeds 1-8 --days 30 --max-episodes 16`，
-  动数值后才需要跑（见 `docs/12-benchmark.md` 第 4 节）。
+  动数值后才需要跑（见 `docs/evaluation/benchmark.md` 第 4 节）。
 
 ## 工作流约定
 
 - **先文档后编码**：方案进 `docs/`，头部标 `状态: 草稿|已定稿|已实现`，完成后回填"实现备注"；
 - 日志 append-only JSONL，schema 向后兼容（加字段，不改语义）；
 - 随机性只来自 world 的种子流（`numpy.random.Generator` 派生），agent 侧不得 `random.*`；
-- 改动最小化；跨组件新字段先改 `contracts/` + `docs/05-contracts.md`。
+- 改动最小化；跨组件新字段先改 `contracts/` + `docs/architecture/contracts.md`。
 
 ## 踩坑记录（都是实际趟过的）
 

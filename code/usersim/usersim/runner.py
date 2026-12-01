@@ -5,7 +5,7 @@
 
 agent 的接入已解耦：Runner 不 import 任何 live agent 实现，
 只经 AgentBroker（usersim.gateway）提交 plan_slot / decide_open / speak /
-on_turn 等请求（docs/15-agent-api.md）。demo agent 与外部 agent 走同一协议。
+on_turn 等请求（docs/architecture/agent-api.md）。demo agent 与外部 agent 走同一协议。
 （replay 脚本模式已于 R4 下线：量程守护改用 live 锚点对 reference vs reference_nomem。）
 """
 
@@ -200,7 +200,7 @@ def run_live(seed: int, days: int, cfg: Namespace, out_root: Path,
              llm_overrides: dict | None = None) -> Path:
     """真实运行模式：用户/助手 agent 经 AgentBroker（agent 接口）接入。支持续跑。
 
-    agent 的接入由调用方负责（见 docs/15-agent-api.md）：
+    agent 的接入由调用方负责（见 docs/architecture/agent-api.md）：
       - demo：cli / bench / server 用 agents.client.spawn_demo_agents 起回环线程；
       - external：外部 agent（OpenClaw、Hermes 等）轮询同一 broker 的 HTTP 端点；
       - 测试：broker.register_local 注册假响应函数。
